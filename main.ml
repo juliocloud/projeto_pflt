@@ -17,6 +17,7 @@ type winstr =
   | If of (aexp * winstr * winstr)
   | While of (var * winstr);;
 
+(* 1.1.2 Grammaire (probablement recursive, et oui, recursive) *)
 
 (*
 
@@ -26,9 +27,10 @@ type winstr =
    soit un programme
    soit, uen sequence de 2 programmes
    
-   S = S1 | S ';' S
+   S = S1
+   S = S ';' S
    S1 =
-   | vazio
+   | epsilon
    | A
    | I
    | W
@@ -42,3 +44,28 @@ type winstr =
    T = V | B
 
 *)
+
+(* 1.1.3 Grammaire sans recursion à gauche *)
+
+(*  
+
+  la règle original de s nous donne S1 ';' S1 ';' S1 ...
+  on a besoin d'un type qui exprime: S1 suivi de ';' S1 n fois
+  donc S = S1 S' (s1 suivi de s', qui va être notre recursion)
+
+  s' va être ';' s1 suivi de SOIT epsilon, SOIT un aure ';' s1. voilà
+  
+  S = S1 S'
+  S' = ';' S1 S'
+  S' = epsilon
+  
+*)
+
+
+
+
+
+
+
+
+
