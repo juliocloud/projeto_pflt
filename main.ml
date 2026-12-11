@@ -1,3 +1,5 @@
+#use "anacomb.ml";;
+
 (* 1.1.1 Hierarchie de types *)
 
 type var =
@@ -17,6 +19,12 @@ type winstr =
   | If of (aexp * winstr * winstr)
   | While of (var * winstr);;
 
+(* 2.1.1 analyseur *)
+
+(* prend char list, et rendre char list*)
+let p_parouv : char analist = terminal '(';;
+let p_parferm : char analist = terminal ')';;
+`
 (* 1.1.2 Grammaire (probablement recursive, et oui, recursive) *)
 
 (*
