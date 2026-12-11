@@ -74,19 +74,21 @@ and p_I : char analist = fun l -> l |> p_i --> p_parouv --> p_V --> p_parferm --
 and p_W : char analist = fun l -> l |> p_w --> p_parouv --> p_V --> p_parferm --> 
   p_accouv --> p_S --> p_accoferm
 
-and p_S' : char analist = fun l -> l |> epsilon -| (p_pvir --> p_S1 --> p_S')
+and p_S' : char analist = fun l -> l |> (p_pvir --> p_S1 --> p_S') -| epsilon 
 
 and p_S1 : char analist = fun l -> l |> 
-  epsilon -|
   p_A -|
   p_I -|
-  p_W
+  p_W -|
+  epsilon
 ;;
   
+(* Quelques tests *)
 
-
-
-
+let programme = "a:=0;b:=0;i(a){b:=1}{b:=0}";;
+let programme_l = list_of_string programme;;
+let () = assert (p_S programme_l = []);;
+p_S programme_l;;
 
 (* 1.1.2 Grammaire (probablement recursive, et oui, recursive) *)
 
@@ -99,10 +101,10 @@ and p_S1 : char analist = fun l -> l |>
    S = S1
    S = S ';' S
    S1 =
-   | epsilon
    | A
    | I
    | W
+   | epsilon
 
    A = V ':=' T
    I = 'i' '(' V ')' '{' S '}' '{' S '}'
