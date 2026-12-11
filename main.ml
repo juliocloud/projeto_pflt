@@ -1,3 +1,5 @@
+(* 1.1.1 Hierarchie de types *)
+
 type var =
   | A
   | B
@@ -19,6 +21,11 @@ type winstr =
 (*
 
    P = S
+
+   une sequence de programmes peut être:
+   soit un programme
+   soit, uen sequence de 2 programmes
+   
    S = S1 | S ';' S
    S1 =
    | vazio
