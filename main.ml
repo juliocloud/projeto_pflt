@@ -61,7 +61,25 @@ type winstr =
   
 *)
 
+(* 1.2.1 *)
+(*
 
+rule iftrue 
+                            P  
+[[expr]]s1 = true       s1  -->  s2
+-----------------------------------
+           if expr P Q
+            s1 --> s2
+            
+
+rule iffalse
+                             Q            
+[[expr]]s1 = false      s1  --> s3
+-----------------------------------
+            if expr P Q
+             s1 --> s3
+
+             *)
 
 
 
