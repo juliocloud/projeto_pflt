@@ -1,0 +1,125 @@
+#use "anacomb.ml";;
+(* Gramática (recursão mútua):
+   B ::= '(' B ')' | C
+   C ::= 'x' | 'y' C | 'z' B C | e
+*)
+
+type boite = Emb of boite | Cont of contenu
+and contenu = X | Y of contenu | Z of boite * contenu | Quedalle
+
+let rec p_B: char analist = fun l -> l |>
+  (terminal '(' --> p_B --> terminal ')')
+  -| p_C
+and
+  p_C : char analist = fun l -> l |>
+    terminal 'x'
+    -| (terminal 'y' --> p_C)
+    -| (terminal 'z' --> p_B --> p_C)
+    -| epsilon
+
+let test = list_of_string "((yz(yyx)yx))a"
+let test_B = p_B test
+
+
+let rec pr_B = fun l ->
+  l |> (terminal '(' -+> pr_B ++> (fun b -> terminal ')' -+> epsilon_res (Emb b)))
+       +| (pr_C ++> (fun c -> epsilon_res (Cont c)))
+and pr_C = fun l ->
+  l |> (terminal 'x' -+> epsilon_res X)
+  +| (terminal 'y' -+> pr_C ++> (fun c -> epsilon_res (Y c)))
+  +| (terminal 'z' -+> pr_B ++> (fun b -> pr_C ++> (fun c -> epsilon_res (Z (b, c)))))        
+  +| epsilon_res Quedalle
+
+(* ============================================================ *)
+(* Test Suite — boite / contenu (ranalist)                      *)
+(* ============================================================ *)
+
+let parse_B s = pr_B (list_of_string s)
+let parse_C s = pr_C (list_of_string s)
+
+let () =
+  (* 1. Testes unitários de p_C (cada ramo isolado) *)
+  assert (parse_C ""     = (Quedalle, []));
+  assert (parse_C "a"    = (Quedalle, ['a']));
+  assert (parse_C "xa"   = (X, ['a']));
+  assert (parse_C "yxa"  = (Y X, ['a']));
+  assert (parse_C "yy"   = (Y (Y Quedalle), []));
+  assert (parse_C "zxa"  = (Z (Cont X, Quedalle), ['a']));
+  assert (parse_C "z(x)xa" = (Z (Emb (Cont X), X), ['a']));
+
+  (* 2. Casos base de p_B *)
+  assert (parse_B ""     = (Cont Quedalle, []));
+  assert (parse_B "a"    = (Cont Quedalle, ['a']));
+  assert (parse_B "xa"   = (Cont X, ['a']));
+
+  (* 3. Parênteses (Emb) *)
+  assert (parse_B "(x)a"   = (Emb (Cont X), ['a']));
+  assert (parse_B "()a"    = (Emb (Cont Quedalle), ['a']));
+  assert (parse_B "(())a"  = (Emb (Emb (Cont Quedalle)), ['a']));
+
+  (* 4. Recursão em C e recursão mútua B <-> C *)
+  assert (parse_B "yyxa"   = (Cont (Y (Y X)), ['a']));
+  assert (parse_B "zxa"    = (Cont (Z (Cont X, Quedalle)), ['a']));
+  assert (parse_B "z(x)xa" = (Cont (Z (Emb (Cont X), X)), ['a']));
+  assert (parse_B "z(x)yxa" = (Cont (Z (Emb (Cont X), Y X)), ['a']));
+
+  (* 5. Exemplos completos do arquivo anacomb_decouverte.ml *)
+  assert (
+    parse_B "((yz(yyx)y))a"
+    = (Emb (Emb (Cont (Y (Z (Emb (Cont (Y (Y X))), Y Quedalle))))), ['a'])
+  );
+  assert (
+    parse_B "((yz(yyx)yx))a"
+    = (Emb (Emb (Cont (Y (Z (Emb (Cont (Y (Y X))), Y X))))), ['a'])
+  );
+
+  (* 6. Casos de borda / backtracking com epsilon *)
+  assert (parse_B "(xa"  = (Cont Quedalle, ['('; 'x'; 'a']));
+  assert (parse_B ")a"   = (Cont Quedalle, [')'; 'a']));
+  assert (parse_B "z(x"  = (Cont (Z (Cont Quedalle, Quedalle)), ['('; 'x']));
+
+  print_endline "Todos os testes de boite/contenu passaram!"
+;;
+
+(*
+Teste: p_B_ast (list_of_string "(y(x))a") deve devolver (Emb (Cont (Y (Cont (Emb (Cont X))))), ...) —
+ opa, na verdade (Emb (Cont (Y Quedalle))...)?
+Não, em "(yx)a" devolve (Emb (Cont (Y X)), ['a']) e em "(())a" devolve (Emb (Emb (Cont Quedalle)), ['a']).
+*)
+
+(*
+U ::= '0' | '1' | '2' | ...
+A ::= U C
+C ::= A | epsilon
+*)
+
+let est_chiffre c = '0' <= c && c <= '9'
+
+let p_U =  terminal_cond est_chiffre
+
+let rec p_C = fun l ->
+  try p_A l with Echec -> epsilon
+and p_A = fun l ->
+  let l = p_U l in
+  let l = p_C l in l
+
+let val_chiffre:  char -> int option = fun c ->
+  match c with
+  | '0'..'9' -> Some ((int_of_char c) - (int_of_char '0'))
+  | _ -> None
+
+let p_U_res: (int, char) ranalist = terminal_res val_chiffre
+
+let rec p_C_res: (int, char) ranalist = fun l ->
+  l |> (p_A_res +| epsilon_res 0) 
+and p_A_res: (int, char) ranalist = fun l ->
+  l |> (
+  (* p_U_res ++> fun u -> ... é igual a let (u,l) = p_U_res l in *)
+  p_U_res ++> (fun u ->
+  p_C_res ++> (fun c ->
+  epsilon_res (u+c)))) 
+  
+(* fun u -> ... recebe o resultado de p_U_res*)
+let test = p_C_res (list_of_string "123");;
+
+
