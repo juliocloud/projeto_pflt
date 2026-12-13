@@ -67,7 +67,6 @@ let () =
   assert (est_invalide_analist "a:=1 b:=0");       (* point-virgule manquant *)
 
   (* Tests des separateurs *)
-let () =
   assert (est_invalide_analist "a:=1;");
   assert (est_invalide_analist ";a:=1");
   assert (est_invalide_analist "a:=1;;b:=0");
@@ -185,8 +184,6 @@ let () =
   assert (est_invalide_ranalist "w(){a:=0}");
 
   (* Tests des separateurs *)
-
-let () =
   assert (est_invalide_ranalist "a:=1;");
   assert (est_invalide_ranalist ";a:=1");
   assert (est_invalide_ranalist "a:=1;;b:=0");

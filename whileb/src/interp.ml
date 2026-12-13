@@ -9,7 +9,8 @@
 (* Chargement des dépendances *)
 #use "anacomb.ml";;
 #use "ast.ml";;
-#use "parser.ml";;(* Ajout des chemins de recherche (depuis la racine ou depuis un sous-dossier) *)
+#use "parser.ml";; 
+(* Ajout des chemins de recherche (depuis la racine ou depuis un sous-dossier*)
 #directory "lib";;
 #directory "src";;
 #directory "../lib";;

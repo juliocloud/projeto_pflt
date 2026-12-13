@@ -64,13 +64,12 @@ let () =
   assert (est_invalide_analist "a:=1 b:=0");        (* point-virgule manquant *)
 
   (* Tests des separateurs *)
-let () =
   assert (est_invalide_analist "a:=1;");
   assert (est_invalide_analist ";a:=1");
   assert (est_invalide_analist "a:=1;;b:=0");
   assert (est_invalide_analist ";");
   assert (est_invalide_analist "w(a){b:=1;}");
-  assert (est_invalide_analist "i(a){;}{ }");
+  assert (est_invalide_analist "i(a){;}{}");
   assert (test_analist p_S "" = []);
 
   print_endline "[OK] Tous les tests analist ont réussi !"
@@ -153,7 +152,6 @@ let () =
   assert (est_invalide_ranalist "w(a){b:=1");
 
   (* Tests des separateurs *)
-let () =
   assert (est_invalide_ranalist "a:=1;");
   assert (est_invalide_ranalist ";a:=1");
   assert (est_invalide_ranalist "a:=1;;b:=0");

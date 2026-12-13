@@ -55,7 +55,7 @@ let p_X : char analist = p_V -| p_B;;
 
 (* Circular definitions (requires and)*)
 let rec p_S : char analist = fun l ->
-  l |> (p_S1 --> p_S') 
+  l |> ((p_S1 --> p_S') -| epsilon)
 
 and p_S' : char analist = fun l ->
   l |> (p_pvir --> p_S1 --> p_S') -| epsilon 

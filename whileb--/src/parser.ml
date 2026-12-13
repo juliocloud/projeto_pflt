@@ -101,7 +101,7 @@ let pr_A : (winstr, char) ranalist = fun l ->
 
 
 let rec pr_S : (winstr, char) ranalist = fun l ->
-  l |> (pr_S1 ++> (fun s -> pr_S' s))
+  l |> ((pr_S1 ++> (fun s -> pr_S' s)) +| epsilon_res Skip)
        
 and pr_S' (acc: winstr) : (winstr, char) ranalist = fun l ->
   l |> (p_pvir -+> pr_S1 ++> (fun s -> pr_S' (Seq (acc, s)))) +| epsilon_res acc
