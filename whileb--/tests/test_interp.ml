@@ -2,7 +2,7 @@
 #directory "lib";;
 #directory "../lib";;
 #directory "../../lib";;
-#directory "whileb/src";;
+#directory "whileb--/src";;
 #directory "src";;
 #directory "../src";;
 
@@ -10,12 +10,11 @@
 #use "anacomb.ml";;
 #use "ast.ml";;
 #use "parser.ml";;
+#use "interp.ml";;
 
 (* Exécute un programme sous forme de chaîne depuis une mémoire vide *)
 let run (code : string) : state =
-  let (ast, reste) = pr_S (list_of_string code) in
-  assert (reste = []);
-  exec ast []
+  executer_programme code []
 
 let () =
   (* 1. Programme vide et affectations simples *)
@@ -43,6 +42,13 @@ let () =
   assert (get B s5 = false);
   assert (get C s5 = false);
   assert (get D s5 = false);
+
+  assert (executer_programme "" [] = []);
+  assert (executer_programme "a:=1" [] = [(A, true)]);
+  assert (
+    executer_programme "a:=1;b:=a" []
+    = [(A, true); (B, true)]
+  );
 
   print_endline "[OK] Tous les tests de l'interpréteur ont réussi !"
 ;;

@@ -55,13 +55,13 @@ let p_X : char analist = p_V -| p_B;;
 
 (* Circular definitions (requires and)*)
 let rec p_S : char analist = fun l ->
-  l |> (p_S1 --> p_S') 
+  l |> ((p_S1 --> p_S') -| epsilon)
 
 and p_S' : char analist = fun l ->
   l |> (p_pvir --> p_S1 --> p_S') -| epsilon 
 
 and p_S1 : char analist = fun l -> l |> 
-  p_A -| p_I -| p_W -| epsilon
+  (p_A -| p_I -| p_W)
 
 and p_E : char analist = fun l -> l |>
   p_T --> p_E'
@@ -114,13 +114,13 @@ let pr_X : (bexp, char) ranalist = fun l ->
 let _ = pr_V (list_of_string "a");;
 
 let rec pr_S : (winstr, char) ranalist = fun l ->
-  l |> (pr_S1 ++> (fun s -> pr_S' s))
+  l |> ((pr_S1 ++> (fun s -> pr_S' s)) +| epsilon_res Skip)
        
 and pr_S' (acc: winstr) : (winstr, char) ranalist = fun l ->
   l |> (p_pvir -+> pr_S1 ++> (fun s -> pr_S' (Seq (acc, s)))) +| epsilon_res acc
   
 and pr_S1 : (winstr, char) ranalist = fun l ->
-  l |> pr_A +| pr_I +| pr_W +| epsilon_res Skip
+  l |> pr_A +| pr_I +| pr_W
 
 and pr_E : (bexp, char) ranalist = fun l -> l |>
   pr_T ++> (fun t -> pr_E' t)
@@ -156,4 +156,9 @@ and pr_W : (winstr, char) ranalist = fun l ->
   l |>
   (p_w --> p_parouv -+> pr_E ++> (fun e ->
        p_parferm --> p_accouv -+> pr_S ++> (fun s ->
-         p_accoferm -+> epsilon_res (While (e, s)))))
+         p_accoferm -+> epsilon_res (While (e, s)))));;
+
+let parse_programme s =
+  match pr_S (list_of_string s) with
+  | (p, []) -> p
+  | _ -> raise Echec;;
