@@ -66,6 +66,15 @@ let () =
   assert (est_invalide_analist "w(){a:=0}");       (* condition vide *)
   assert (est_invalide_analist "a:=1 b:=0");       (* point-virgule manquant *)
 
+  (* Tests des separateurs *)
+  assert (est_invalide_analist "a:=1;");
+  assert (est_invalide_analist ";a:=1");
+  assert (est_invalide_analist "a:=1;;b:=0");
+  assert (est_invalide_analist ";");
+  assert (est_invalide_analist "w(a){b:=1;}");
+  assert (est_invalide_analist "i(a){;}{}");
+  assert (test_analist p_S "" = []);
+
   print_endline "[OK] Tous les tests analist (WHILEb) ont réussi !"
 ;;
 
@@ -173,6 +182,15 @@ let () =
   assert (est_invalide_ranalist "a:=(b+c");
   assert (est_invalide_ranalist "i(a+b){c:=1}");
   assert (est_invalide_ranalist "w(){a:=0}");
+
+  (* Tests des separateurs *)
+  assert (est_invalide_ranalist "a:=1;");
+  assert (est_invalide_ranalist ";a:=1");
+  assert (est_invalide_ranalist "a:=1;;b:=0");
+  assert (est_invalide_ranalist ";");
+  assert (est_invalide_ranalist "w(a){b:=1;}");
+  assert (est_invalide_ranalist "i(a){;}{}");
+  assert (test_ranalist pr_S "" = (Skip, []));
 
   print_endline "[OK] Tous les tests ranalist (AST WHILEb) ont réussi !"
 ;;

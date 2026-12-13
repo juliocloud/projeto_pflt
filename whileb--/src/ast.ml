@@ -23,15 +23,14 @@ type winstr =
 
    une sequence de programmes peut être:
    soit un programme
-   soit, uen sequence de 2 programmes
+   soit un sequence de programmes
    
-   S = S1
-   S = S ';' S
+   S = S2 | epsilon
+   S2 = S2 ';' S2 | S1
    S1 =
    | A
    | I
    | W
-   | epsilon
 
    A = V ':=' T
    I = 'i' '(' V ')' '{' S '}' '{' S '}'
@@ -58,6 +57,7 @@ type winstr =
   s' va être ';' s1 suivi de SOIT epsilon, SOIT un aure ';' s1. voilà
   
   S = S1 S'
+  S = epsilon
   S' = ';' S1 S'
   S' = epsilon
   
