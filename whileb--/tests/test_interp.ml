@@ -14,9 +14,7 @@
 
 (* Exécute un programme sous forme de chaîne depuis une mémoire vide *)
 let run (code : string) : state =
-  let (ast, reste) = pr_S (list_of_string code) in
-  assert (reste = []);
-  exec ast []
+  executer_programme code []
 
 let () =
   (* 1. Programme vide et affectations simples *)
