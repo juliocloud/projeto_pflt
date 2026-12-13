@@ -63,6 +63,16 @@ let () =
   assert (est_invalide_analist "w(a){b:=1");        (* accolade fermante manquante *)
   assert (est_invalide_analist "a:=1 b:=0");        (* point-virgule manquant *)
 
+  (* Tests des separateurs *)
+let () =
+  assert (est_invalide_analist "a:=1;");
+  assert (est_invalide_analist ";a:=1");
+  assert (est_invalide_analist "a:=1;;b:=0");
+  assert (est_invalide_analist ";");
+  assert (est_invalide_analist "w(a){b:=1;}");
+  assert (est_invalide_analist "i(a){;}{ }");
+  assert (test_analist p_S "" = []);
+
   print_endline "[OK] Tous les tests analist ont réussi !"
 ;;
 
@@ -141,6 +151,16 @@ let () =
   assert (est_invalide_ranalist "a:=2");
   assert (est_invalide_ranalist "i(1){a:=0}{a:=1}");
   assert (est_invalide_ranalist "w(a){b:=1");
+
+  (* Tests des separateurs *)
+let () =
+  assert (est_invalide_ranalist "a:=1;");
+  assert (est_invalide_ranalist ";a:=1");
+  assert (est_invalide_ranalist "a:=1;;b:=0");
+  assert (est_invalide_ranalist ";");
+  assert (est_invalide_ranalist "w(a){b:=1;}");
+  assert (est_invalide_ranalist "i(a){;}{}");
+  assert (test_ranalist pr_S "" = (Skip, []));
 
   print_endline "[OK] Tous les tests ranalist (AST) ont réussi !"
 ;;
