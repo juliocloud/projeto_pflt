@@ -100,7 +100,6 @@ let () =
   assert (get C s_sujet = false);
   assert (get D s_sujet = false);
 
-  let () =
   assert (executer_programme "" [] = []);
   assert (executer_programme "a:=1" [] = [(A, true)]);
   assert (
