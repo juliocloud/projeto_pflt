@@ -16,17 +16,17 @@ Rendu : lundi 4 janvier 2027.
 ### 2. Partie principale
 
 **2.1 Analyseur (OCaml, combinateurs)**
-- [ ] 2.1.1 Analyseur WHILEb--
+- [x] 2.1.1 Analyseur WHILEb--
   - [x] Terminaux, `p_V`, `p_B`, `p_T`, `p_A`, groupe `let rec ... and ...`
-  - [ ] Mettre `epsilon` en dernier dans `p_S1` et `p_S'` (sinon rien n'est consommé)
-  - [ ] Version qui construit l'AST (`ranalist`, `++>`, `-+>`, `+|`, `terminal_res`, `epsilon_res`), nécessaire pour 2.2
-- [ ] 2.1.2 Programmes de test (`assert (test "..." = [])`, dont l'exemple de l'énoncé)
-- [ ] 2.1.3 (*) Expressions WHILEb dans l'analyseur
+  - [x] Mettre `epsilon` en dernier dans `p_S1` et `p_S'` (sinon rien n'est consommé)
+  - [x] Version qui construit l'AST (`ranalist`, `++>`, `-+>`, `+|`, `terminal_res`, `epsilon_res`), nécessaire pour 2.2
+- [x] 2.1.2 Programmes de test (`assert (test "..." = [])`, dont l'exemple de l'énoncé)
+- [x] 2.1.3 (*) Expressions WHILEb dans l'analyseur
 - [ ] 2.1.4 (facultatif) Blancs arbitraires
 
 **2.2 Exécution (OCaml)**
-- [ ] 2.2.1 Type d'état + interpréteur SN (AST + état initial → état final), chaîné avec l'analyseur
-- [ ] 2.2.2 (*) Interpréteur pour WHILEb
+- [x] 2.2.1 Type d'état + interpréteur SN (AST + état initial → état final), chaîné avec l'analyseur
+- [x] 2.2.2 (*) Interpréteur pour WHILEb
 
 **2.3 Preuves SN (Rocq, TD6)**
 - [ ] 2.3.1 `reduction_Pcarre_2`
