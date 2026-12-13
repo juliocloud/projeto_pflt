@@ -44,5 +44,12 @@ let () =
   assert (get C s5 = false);
   assert (get D s5 = false);
 
+  assert (executer_programme "" [] = []);
+  assert (executer_programme "a:=1" [] = [(A, true)]);
+  assert (
+    executer_programme "a:=1;b:=a" []
+    = [(A, true); (B, true)]
+  );
+
   print_endline "[OK] Tous les tests de l'interpréteur ont réussi !"
 ;;
