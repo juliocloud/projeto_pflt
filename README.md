@@ -18,7 +18,7 @@ Rendu : lundi 4 janvier 2027.
 **2.1 Analyseur (OCaml, combinateurs)**
 - [x] 2.1.1 Analyseur WHILEb--
   - [x] Terminaux, `p_V`, `p_B`, `p_T`, `p_A`, groupe `let rec ... and ...`
-  - [x] Mettre `epsilon` en dernier dans `p_S1` et `p_S'` (sinon rien n'est consommé)
+  - [x] Corriger la gestion de `epsilon` dans les séquences
   - [x] Version qui construit l'AST (`ranalist`, `++>`, `-+>`, `+|`, `terminal_res`, `epsilon_res`), nécessaire pour 2.2
 - [x] 2.1.2 Programmes de test (`assert (test "..." = [])`, dont l'exemple de l'énoncé)
 - [x] 2.1.3 (*) Expressions WHILEb dans l'analyseur
@@ -59,7 +59,8 @@ Seul le palier LT 11–12 est chiffré dans l'énoncé ; le reste est une estima
 
 ## Utilisation
 ```ocaml
-#use "anacomb.ml";;
-#use "main.ml";;
-test "a:=1;b:=1;c:=1;w(a){i(c){c:=0;a:=b}{b:=0;c:=a}}";;  (* doit rendre [] *)
+ocaml whileb--/tests/test_parser.ml
+ocaml whileb--/tests/test_interp.ml
+ocaml whileb/tests/test_parser.ml
+ocaml whileb/tests/test_interp.ml
 ```
