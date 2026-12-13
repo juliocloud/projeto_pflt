@@ -48,7 +48,7 @@ let p_eq : char analist = p_pp --> p_eqq;;
 
 (* Les non-terminaux *)
 
-let p_B : char analist = p_0 -| p_1 
+let p_B : char analist = p_0 -| p_1;;
 
 let p_V : char analist = p_a -| p_b -| p_c -| p_d;;
 let p_T : char analist = p_V -| p_B;;
@@ -107,8 +107,8 @@ and pr_S' (acc: winstr) : (winstr, char) ranalist = fun l ->
   l |> (p_pvir -+> pr_S1 ++> (fun s -> pr_S' (Seq (acc, s)))) +| epsilon_res acc
   
 and pr_S1 : (winstr, char) ranalist = fun l ->
-  l |> pr_A +| pr_I +| pr_W +| epsilon_res Skip
-  
+  l |> (pr_A +| pr_I +| pr_W)
+
 and pr_I : (winstr, char) ranalist = fun l ->
   l |>
   (p_i --> p_parouv -+> pr_V ++> (fun v ->
@@ -120,4 +120,9 @@ and pr_W : (winstr, char) ranalist = fun l ->
   l |>
   (p_w --> p_parouv -+> pr_V ++> (fun v ->
        p_parferm --> p_accouv -+> pr_S ++> (fun s ->
-         p_accoferm -+> epsilon_res (While (v, s)))))
+         p_accoferm -+> epsilon_res (While (v, s)))));;
+
+let parse_programme s =
+  match pr_S (list_of_string s) with
+  | (p, []) -> p
+  | _ -> raise Echec;;

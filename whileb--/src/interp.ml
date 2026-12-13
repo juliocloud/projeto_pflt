@@ -51,4 +51,7 @@ let rec exec : (winstr -> state -> state) = fun p s ->
   | Seq (p1, p2) ->
     let s1 = exec p1 s in
     let s2 = exec p2 s1 in
-    s2
+    s2;;
+
+let executer_programme texte etat =
+  exec (parse_programme texte) etat;;
