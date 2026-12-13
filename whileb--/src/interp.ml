@@ -2,7 +2,7 @@
 #directory "lib";;
 #directory "../lib";;
 #directory "../../lib";;
-#directory "whileb/src";;
+#directory "whileb--/src";;
 #directory "src";;
 #directory "../src";;
 

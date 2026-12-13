@@ -2,14 +2,13 @@
 #directory "lib";;
 #directory "../lib";;
 #directory "../../lib";;
-#directory "whileb/src";;
+#directory "whileb--/src";;
 #directory "src";;
 #directory "../src";;
 
 (* Chargement des dépendances *)
 #use "anacomb.ml";;
 #use "ast.ml";;
-#use "parser.ml";;
 
 (* 2.1.1 analyseur *)
 
@@ -57,7 +56,7 @@ let p_T : char analist = p_V -| p_B;;
 let p_A : char analist = p_V --> p_eq --> p_T;;
 
 (* Circular definitions (requires and)*)
-let rec p_S : char analist = fun l ->  (p_S1 --> p_S') l
+let rec p_S : char analist = fun l -> l |> ((p_S1 --> p_S') -| epsilon)
 
 and p_I : char analist = fun l -> l |> p_i --> p_parouv --> p_V --> p_parferm --> 
   p_accouv  --> p_S --> p_accoferm --> 
@@ -71,8 +70,7 @@ and p_S' : char analist = fun l -> l |> (p_pvir --> p_S1 --> p_S') -| epsilon
 and p_S1 : char analist = fun l -> l |> 
   p_A -|
   p_I -|
-  p_W -|
-  epsilon
+  p_W
 ;;
 
 (*Ranalist pour AST*)

@@ -18,7 +18,7 @@ type winstr =
 
 (*
    S ::= S ';' S | S1
-   S1 ::= A | I | W | epsilon
+   S1 ::= A | I | W
 
    A = V ':=' E
    I = 'i' '(' E ')' '{' S '}' '{' S '}'
@@ -32,7 +32,7 @@ type winstr =
    B ::= '0' | '1'
    X ::= V | B
    
-  S ::= S1 S'
+  S ::= S1 S' |  epsilon
   S' ::= ';' S1 S' |  epsilon
 
   On rajoute les nouvelles règles,
