@@ -10,6 +10,7 @@
 #use "anacomb.ml";;
 #use "ast.ml";;
 #use "parser.ml";;
+#use "interp.ml";;
 
 (* Exécute un programme sous forme de chaîne depuis une mémoire vide *)
 let run (code : string) : state =
