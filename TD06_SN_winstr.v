@@ -474,7 +474,7 @@ Qed.
 
 Check Nat.add_comm.
 Check Nat.add_assoc.
-Check plus_assoc.
+(* Check plus_assoc. *)
 
 (* -------------------------------------------------------------------------- *)
 (** ** Preuve par récurrence structurelle dans un prédicat inductif *)
@@ -490,24 +490,29 @@ Fixpoint simpl_test_Btrue_Bfalse (i: winstr) : winstr :=
   | Seq w1 w2 => Seq (simpl_test_Btrue_Bfalse w1)
                      (simpl_test_Btrue_Bfalse w2)
   | If Btrue i1 i2 => simpl_test_Btrue_Bfalse i1
-  | If Bfalse i1 i2 =>
-    (* complétez ici NIVEAU 1 *)
+  | If Bfalse i1 i2 => simpl_test_Btrue_Bfalse i2
+  | If _ _ _ => i 
+  | While _ _ => i
   end.
 
+ 
 (** Comme indiqué ci-dessus on va procéder par récurrence structurelle sur
      les arbres de preuve de [SN i s s'] *)
 Theorem simpl_test_Btrue_Bfalse_correct :
   forall i s s', SN i s s' -> SN (simpl_test_Btrue_Bfalse i) s s'.
-Proof.
+Proof. 
   (** On essaie d'abord une récurrence sur i.
       Même avec prudence, de la façon la plus générale possible
       (les états [s] et [s'], ainsi que l'hypothèse [SN i s s'] sont
       introduits APRÈS [induction i]), on verra que les buts ne sont
       pas comme souhaité *)
   intro i.
+  (* On ne sait pas qu'est-ce que c'est la règle qui a produit sn. SN_If_true? SN_If_false? Pour prouver l'if on doit le savoir.*)
+  
   induction i as [ | | | | ]; (** sans nommer les composantes pour alléger *)
     intros s s' sn (** les introductions sont effectuées systématiquement
                          sur chaque sous-but *).
+  
   (** On observe que l'hypothèse [sn] devrait entraîner [s = s'],
       mais on ne l'a pas obtenu directement ;
       tous les autres sous-buts souffrent de problèmes analogues. *)
@@ -515,15 +520,62 @@ Proof.
   (** Il est bien plus opportun de raisonner par récurrence sur [sn] car
       on aura naturellement non seulement la décomposition de [i] mais en plus
       les contraintes dictées par la définition de SN *)
-  intros i s s' sn.
+  intros i s s' sn.  
   induction sn as  [ (* SN_Skip *) s
                    | (* SN_Assign *) x s a
                    | (* SN_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
                    | (* SN_If_true *) cond i1 i2 s s' e sn hrec_sn
                    | (* SN_If_false *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_While_false *) (* complétez ici NIVEAU 1 *)
-                   | (* SN_While_true *) (* complétez ici NIVEAU 1 *)
-                   ]; cbn [simpl_test_Btrue_Bfalse].
+                   | (* SN_While_false *) cond i s e  
+                   | (* SN_While_true *) cond i s s1 s' e sn1 hrec_sn1 sn2 hrec_sn2
+                   ].
+  - cbn. apply SN_Skip.
+  - cbn. apply SN_Assign.
+  - cbn. eapply SN_Seq. 
+    + apply hrec_sn1. 
+    + apply hrec_sn2.
+  - destruct cond as [ | | | | | | ].
+    + cbn. apply hrec_sn.
+    + cbn. discriminate e.
+    + cbn. apply SN_If_true. 
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_true.
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_true.
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_true. 
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_true.
+      ++ apply e.
+      ++ apply sn. 
+  - destruct cond as [ | | | | | | ].
+    + cbn. discriminate e.
+    + cbn. apply hrec_sn.
+    + cbn. apply SN_If_false.
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_false.
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_false.
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_false.
+      ++ apply e.
+      ++ apply sn.
+    + cbn. apply SN_If_false.
+      ++ apply e.
+      ++ apply sn.
+  - cbn. apply SN_While_false. apply e.
+  - cbn. eapply SN_While_true.
+    + apply e. 
+    + apply sn1.  
+    + apply sn2.
+Qed.
 
  (** La preuve qui suit est un peu fastidieuse, on verra plus tard
      des moyens de la fabriquer plus intelligemment. *)
@@ -531,10 +583,7 @@ Proof.
      [false = true] (plus visible en utilisant [cbn in ...].
      On pourra se souvenir d'une technique vue auparavant (égalités contagieuses).
   *)
-(** complétez ici
-     - nombreux sous-buts NIVEAU 2
-     - quelques sous-buts NIVEAU 3, utiliser admit si besoin *)
-Admitted.
+
 
 (* -------------------------------------------------------------------------- *)
 (** Une autre transformation simple
@@ -673,23 +722,31 @@ Proof.
                    | (* SN_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
                    | (* SN_If_true *) cond i1 i2 s s' e sn hrec_sn
                    | (* SN_If_false *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_While_false *) (* complétez ici NIVEAU 1 *)
-                   | (* SN_While_true *)  (* complétez ici NIVEAU 1 *)
+                   | (* SN_While_false *) cond i s e sn hrec_sn
+                   | (* SN_While_true *)  cond i s s1 s' e sn1 hrec_sn1 sn2 hrec_sn2
                    ].
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
+  - apply SN'_Skip. 
+  - apply SN'_Assign.   
+  - eapply SN'_Seq. 
+    + apply hrec_sn1. 
+    + apply hrec_sn2.  
+  - apply SN'_If_true. 
+    + apply e.
+    + apply hrec_sn.
+  - apply SN'_If_false.
+    + apply e. 
+    + apply hrec_sn.      
+  - apply SN'_While_false. apply e.
   - (** Le sous-but le plus intéressant, où les formulations diffèrent entre
         SN' et SN *)
     apply SN'_While_true.
-    + admit (** complétez ici NIVEAU 1 *).
+    + apply e. (** complétez ici NIVEAU 1 *)
     + eapply SN'_Seq.
-      -- admit (** complétez ici NIVEAU 2 *).
-      -- admit (** complétez ici NIVEAU 2 *).
-Admitted.
+      -- apply hrec_sn1 (** complétez ici NIVEAU 2 *).
+      -- apply hrec_sn2 (** complétez ici NIVEAU 2 *).
+Qed.
+
+
 
 (** Pour la réciproque le script est semblable SAUF au dernier sous-but,
     qui précisément demande une inversion. *)
