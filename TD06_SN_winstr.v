@@ -368,8 +368,8 @@ Proof.
   Compute evalB (Bnot (Beqnat (Ava 0) (Aco 0))) [2;5].
   eapply SN_While_true.
   - reflexivity.
-  - eapply SN_Seq.
-    + apply SN_Assign.
+  - eapply SN_Seq. 
+    + apply SN_Assign. 
     + cbn. apply SN_Assign.
   - cbn.
     Compute evalB (Bnot (Beqnat (Ava 0) (Aco 0))) [1;6].
@@ -712,17 +712,17 @@ Inductive SN': winstr -> state -> state -> Prop :=
                     SN' (While b i) s s1
 .
 
-
+ 
 (** La direction suivante ne pose pas de nouvelle difficulté *)
 Lemma SN_SN' : forall i s s1, SN i s s1 -> SN' i s s1.
 Proof.
   intros i s s1 sn.
   induction sn as  [ (* SN_Skip *) s
-                   | (* SN_Assign *) x s a
+                   | (* SN_Assign *) x a s
                    | (* SN_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
                    | (* SN_If_true *) cond i1 i2 s s' e sn hrec_sn
                    | (* SN_If_false *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_While_false *) cond i s e sn hrec_sn
+                   | (* SN_While_false *) cond i s e 
                    | (* SN_While_true *)  cond i s s1 s' e sn1 hrec_sn1 sn2 hrec_sn2
                    ].
   - apply SN'_Skip. 
@@ -741,7 +741,7 @@ Proof.
         SN' et SN *)
     apply SN'_While_true.
     + apply e. (** complétez ici NIVEAU 1 *)
-    + eapply SN'_Seq.
+    + eapply SN'_Seq. 
       -- apply hrec_sn1 (** complétez ici NIVEAU 2 *).
       -- apply hrec_sn2 (** complétez ici NIVEAU 2 *).
 Qed.
@@ -753,22 +753,28 @@ Qed.
 Lemma SN'_SN : forall i s s1, SN' i s s1 -> SN i s s1.
 Proof.
   intros i s s1 sn'.
-  induction sn' as [ (* SN_Skip *) s
-                   | (* SN_Assign *) x s a
-                   | (* SN_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
-                   | (* SN_If_true *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_If_false *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_While_false *) cond i s e
-                   | (* SN_While_true *)
-                     cond i s s' e sn hrec_sn
+  induction sn' as [ (* SN'_Skip *) s
+                   | (* SN'_Assign *) x a s
+                   | (* SN'_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
+                   | (* SN'_If_true *) cond i1 i2 s s' e sn hrec_sn
+                   | (* SN'_If_false *) cond i1 i2 s s' e sn hrec_sn
+                   | (* SN'_While_false *) cond i s e
+                   | (* SN'_While_true *) cond i s s' e sn hrec_sn
                    ].
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - (** NIVEAU 4 *)
+  - apply SN_Skip. 
+  - apply SN_Assign. 
+  - eapply SN_Seq.
+    + apply hrec_sn1.
+    + apply hrec_sn2.
+  - apply SN_If_true.
+    + apply e.
+    + apply hrec_sn.
+  - apply SN_If_false.
+    + apply e.
+    + apply hrec_sn.
+  - apply SN_While_false. apply e.
+  -
+    (** NIVEAU 4 *)
     (** Ici il faut exploiter l'hypothèse
         hrec_sn : SN (Seq i (While cond i)) s s'
         On observe que cette hypothèse est de la forme SN (Seq i1 i2) s s'
@@ -784,13 +790,14 @@ Proof.
     (** Cela est résolu en utilisant
         conséquence de hrec_sn indiquée par inv_Seq.
         Voir le mode d'emploi indiqué ci-dessus.
-     *)
+     *)  
     destruct (inv_Seq hrec_sn) as [s1 sn1 sn2].
     (** On termine en utilisant ici SN_While_true *)
-    +
-      (* complétez ici niveau 1 *)
-      
-Admitted.
+    eapply SN_While_true.
+    + apply e.
+    + apply sn1.
+    + apply sn2.      
+Qed. 
 
 (* -------------------------------------------------------------------------- *)
 (** ** Le langage REPEAT *)
@@ -823,20 +830,38 @@ Inductive SNr: rinstr -> state -> state -> Prop :=
                     evalB b s = true -> SNr i1 s s1 -> SNr (RIf b i1 i2) s s1
 | SNr_If_false    : forall b i1 i2 s s2,
                     evalB b s = false -> SNr i2 s s2 -> SNr (RIf b i1 i2) s s2
-| SNr_Repeat_true : (** complétez ici NIVEAU 2 *)
-| SNr_Repeat_false: (** complétez ici NIVEAU 2 *)
+| SNr_Repeat_true  : forall i b s s1,
+                     SNr i s s1 -> evalB b s1 = true ->
+                     SNr (Repeat i b) s s1
+| SNr_Repeat_false : forall i b s s1 s2,
+                     SNr i s s1 -> evalB b s1 = false ->
+                     SNr (Repeat i b) s1 s2 ->
+                     SNr (Repeat i b) s s2
 .
 
 (** On code dans REPEAT un programme P2 correspondant à
     repeat {i:=i-1;x:=1+x} until i=0 *)
 
-Definition corps_boucleR : rinstr. Admitted.
+Definition corps_boucleR : rinstr := RSeq (RAssign (Il) (Amo (Ir) (N1))) (RAssign (Xl) (Apl (N1) (Xr))).
 Definition P2 := Repeat corps_boucleR (Beqnat Ir N0).
 
 Lemma P2_test : SNr P2 [2; 5] [0; 7].
 Proof.
-Admitted.
+  cbv. Compute evalB (Beqnat (Ava 0) (Aco 0)) [2;5].
+  eapply SNr_Repeat_false.
+  + eapply SNr_Seq.
+    -- apply SNr_Assign.
+    -- cbn. apply SNr_Assign.
+      
+  + reflexivity.  
+  + cbn.  Compute evalB  (Beqnat (Ava 0) (Aco 0 )) [0;7]. apply SNr_Repeat_true.
+    -- eapply SNr_Seq.
+       ++ apply SNr_Assign.
+       ++ cbn. apply SNr_Assign.
+    -- reflexivity. 
+Qed.
 
+    
 (** À FAIRE : présenter P2_test sous forme d'arbre *)
 Definition AFAIRE_dessin_P2_test : unit.
 Admitted.
@@ -854,10 +879,16 @@ Fixpoint repeat_while (i:rinstr) : winstr :=
     match i with
     | RSkip        => Skip
     | RAssign v a  => Assign v a
-    | RSeq i1 i2   =>
-      (** complétez ici NIVEAU 2 *)
+    | RSeq i1 i2   => Seq (repeat_while i1) (repeat_while i2)
+    | RIf b i1 i2  => If b (repeat_while i1) (repeat_while i2)
+    | Repeat i b => Seq (repeat_while i) (While (Bnot b) (repeat_while i))
     end.
 
+
+
+Compute repeat_while (RIf (Btrue) (RIf (Bfalse) (RSkip) (RSkip)) (RSkip)).
+Compute repeat_while (Repeat (RSkip) (Bfalse)).
+          
 (** Avant d'aborder la preuve suivante, il est recommandé de tester
     sur un petit programme REPEAT qu'après transformation son exécution
     à partir d'un état initial concret donne bien le même état final.
@@ -865,12 +896,43 @@ Fixpoint repeat_while (i:rinstr) : winstr :=
 
 (** Montrer que cette transformation préserve la sémantique c-a-d : *)
 
+                         
 Theorem repeat_while_correct : forall i s1 s2, SNr i s1 s2 -> SN (repeat_while i) s1 s2.
 Proof.
-  intros i s1 s2 sn.
-            (* complétez ici NIVEAU 3 *)
-Admitted.
+  intros i s1 s2 snr.
+  induction snr as [ s
+    | x e s 
+    | i1 i2 s s1 s2 snr1 hrec_snr1 snr2 hrec_snr2
+    | cond i1 i2 s s1 e snr hrec_snr 
+    | cond i1 i2 s s2 e snr hrec_snr
+    | i cond s s1 snr hrec_snr e
+    | i cond s s1 s2 snr1 hrec_snr1 e snr2 hrec_snr2
+    ]; cbn. (* explique pourquoi cbn (je vais oublier pendant la soutenance :p)*)
+  - apply SN_Skip.
+  - apply SN_Assign. 
+  - eapply SN_Seq. 
+    + apply hrec_snr1. 
+    + apply hrec_snr2. 
+      
+  - apply SN_If_true.
+    + apply e.
+    + apply hrec_snr.
+      
+  - apply SN_If_false.
+    + apply e.
+    + apply hrec_snr.
+  - eapply SN_Seq.
+    + apply hrec_snr.
+    + apply SN_While_false. cbn. rewrite e. reflexivity.
+  - eapply SN_Seq.
+    + apply hrec_snr1.
+    + cbn in hrec_snr2. destruct (inv_Seq hrec_snr2) as [s3 sn1 sn2]. eapply SN_While_true.
+      -- cbn. rewrite e. reflexivity.
+      -- apply sn1.
+      -- apply sn2.
+Qed.
 
+    
 (* -------------------------------------------------------------------------- *)
 (** Transformation inverse *)
 Fixpoint while_repeat (i:winstr) : rinstr :=
