@@ -322,6 +322,8 @@ Qed.
 Definition AFAIRE_dessin_reduction1 : unit.
 
 (*
+corps = Seq (Assign Il (Amo Ir N1)) (Assign Xl (Apl N1 Xr)).
+s10 = [0;2] // i = i - 1 avec état initial [1;2]
 
 
 
@@ -330,16 +332,16 @@ Definition AFAIRE_dessin_reduction1 : unit.
 
 
 
-
-
-
- evalB "i<>0" [1; 2] = true          SN corps [1; 2] [0; 3]                                  SN P1 [0; 3] [0; 3]
+        --------------------------- SN_Assign       --------------------------- SN_Assign
+             SN (Assign...) [1;2] s10                  SN (Assign...) s10 [0;3]                 evalB "i<>0" [0;3] = false
+                  ----------------------------------------------------------------  SN_Seq    ----------------------- SN_While_false // false parce que i = 0
+ evalB "i<>0" [1; 2] = true          SN (Seq...) [1; 2] [0; 3]                                  SN P1 [0; 3] [0; 3]
 ------------------------------------------------------------------------------------------------------------------ SN_While_true
-                                     SN P1 [1; 2] [0; 3]
+                                     SN (While...) [1; 2] [0; 3]
 
  *)
-Admitted.
 
+Admitted.
 (** Une autre présentation de ce script, structurée par accolades.
     Cela permet de gérer l'indentation autrement
     (surtout utile quand le corps de boucle s'exécute plusieurs fois. *)
@@ -427,12 +429,37 @@ Definition incrX := Assign Xl (Apl Yr Xr).
 Definition incrY := Assign Yl (Apl N2 Yr).
 Definition corps_carre := Seq incrI (Seq incrX incrY).
 Definition Pcarre_2 := While (Bnot (Beqnat Ir (Aco 2))) corps_carre.
+
+(* Creation de boolean expression pour nous aider a Computer *)
+Definition condition := Bnot (Beqnat (Ir) (Aco 2)).
 Definition Pcarre n := While (Bnot (Beqnat Ir (Aco n))) corps_carre.
 
 Theorem reduction_Pcarre_2 : SN (Pcarre_2) [0;0;1] [2;4;5].
 Proof.
-  (* complétez ici NIVEAU 1 *)
-Admitted.
+  (* Pcarre_2 est dans la forme While..., donc on va evaluer Bnot pour savoir While true ou While false*)
+  Compute evalB condition [0;0;1].
+  (* True, alors on utilise SN_While_true. eapply, parce qu'on a le problème de l'état intermediaire*)
+  eapply SN_While_true.
+  (* 3 buts: evaluation de la condition, evaluation du corps, et nouveau boucle while *)
+  - reflexivity.
+  (* Corps commence par Seq, alors on utilise SN_Seq. Même problème de l'état intermediaire *)
+  - eapply SN_Seq. (* 2 nouveau sous-buts: SN Assign et SN d'un nouveau Seq *)
+    + apply SN_Assign. (* SN_Assign ne prend pas des premises. De plus, on a découvert l'état s10, intermediaire de Seq. *) 
+    + cbn. (* Nouveau Seq, et après 2 assigns *) eapply SN_Seq.
+      -- apply SN_Assign.
+      -- apply SN_Assign. 
+        
+      (* Et voilà, on a découvert l'état intermediaire du while s1, qui c'est 1;1;3*)
+  - cbn. Compute evalB condition [1;1;3]. (* true *) eapply SN_While_true. (* 3 nouveaux sous-buts *)
+    + reflexivity. 
+    + eapply SN_Seq.
+      -- apply SN_Assign. 
+      -- cbn. eapply SN_Seq.
+         ++ apply SN_Assign. 
+         ++ cbn. apply SN_Assign. 
+    + cbn. Compute evalB condition [2;4;5].  (* Condition devient false *) apply SN_While_false. reflexivity. 
+Qed.
+
 
 (** Énoncer et démontrer que Pcarre n permet de calculer le carré de n *)
 (* Complétez ici NIVEAU 4
