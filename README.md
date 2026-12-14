@@ -113,7 +113,7 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.3.1 `reduction_Pcarre_2`
 - [x] 2.3.2 `SN_SN'`
 - [x] 2.3.3 `SN'_SN`
-- [ ] 2.3.4 `repeat_while_correct` (encore `Admitted`)
+- [x] 2.3.4 `repeat_while_correct` (encore `Admitted`)
 - [ ] 2.3.5 `while_repeat_correct` (encore `Admitted`)
 
 ### 3. Extensions (optionnelles)
