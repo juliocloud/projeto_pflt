@@ -1,1 +1,20 @@
+# Fichiers locaux
 *ignore.ml
+
+# Sauvegardes / verrous d'éditeurs (Emacs, Vim)
+*~
+\#*\#
+.#*
+*.swp
+
+# Artefacts de compilation OCaml / Rocq
+_build/
+*.cm[iotxa]
+*.cmxa
+*.o
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+.lia.cache
