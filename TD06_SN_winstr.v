@@ -712,17 +712,17 @@ Inductive SN': winstr -> state -> state -> Prop :=
                     SN' (While b i) s s1
 .
 
-
+ 
 (** La direction suivante ne pose pas de nouvelle difficulté *)
 Lemma SN_SN' : forall i s s1, SN i s s1 -> SN' i s s1.
 Proof.
   intros i s s1 sn.
   induction sn as  [ (* SN_Skip *) s
-                   | (* SN_Assign *) x s a
+                   | (* SN_Assign *) x a s
                    | (* SN_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
                    | (* SN_If_true *) cond i1 i2 s s' e sn hrec_sn
                    | (* SN_If_false *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_While_false *) cond i s e sn hrec_sn
+                   | (* SN_While_false *) cond i s e 
                    | (* SN_While_true *)  cond i s s1 s' e sn1 hrec_sn1 sn2 hrec_sn2
                    ].
   - apply SN'_Skip. 
@@ -741,7 +741,7 @@ Proof.
         SN' et SN *)
     apply SN'_While_true.
     + apply e. (** complétez ici NIVEAU 1 *)
-    + eapply SN'_Seq.
+    + eapply SN'_Seq. 
       -- apply hrec_sn1 (** complétez ici NIVEAU 2 *).
       -- apply hrec_sn2 (** complétez ici NIVEAU 2 *).
 Qed.
@@ -753,22 +753,28 @@ Qed.
 Lemma SN'_SN : forall i s s1, SN' i s s1 -> SN i s s1.
 Proof.
   intros i s s1 sn'.
-  induction sn' as [ (* SN_Skip *) s
-                   | (* SN_Assign *) x s a
-                   | (* SN_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
-                   | (* SN_If_true *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_If_false *) cond i1 i2 s s' e sn hrec_sn
-                   | (* SN_While_false *) cond i s e
-                   | (* SN_While_true *)
-                     cond i s s' e sn hrec_sn
+  induction sn' as [ (* SN'_Skip *) s
+                   | (* SN'_Assign *) x a s
+                   | (* SN'_Seq *) i1 i2 s s1 s' sn1 hrec_sn1 sn2 hrec_sn2
+                   | (* SN'_If_true *) cond i1 i2 s s' e sn hrec_sn
+                   | (* SN'_If_false *) cond i1 i2 s s' e sn hrec_sn
+                   | (* SN'_While_false *) cond i s e
+                   | (* SN'_While_true *) cond i s s' e sn hrec_sn
                    ].
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - admit (** complétez ici NIVEAU 1 *).
-  - (** NIVEAU 4 *)
+  - apply SN_Skip. 
+  - apply SN_Assign. 
+  - eapply SN_Seq.
+    + apply hrec_sn1.
+    + apply hrec_sn2.
+  - apply SN_If_true.
+    + apply e.
+    + apply hrec_sn.
+  - apply SN_If_false.
+    + apply e.
+    + apply hrec_sn.
+  - apply SN_While_false. apply e.
+  -
+    (** NIVEAU 4 *)
     (** Ici il faut exploiter l'hypothèse
         hrec_sn : SN (Seq i (While cond i)) s s'
         On observe que cette hypothèse est de la forme SN (Seq i1 i2) s s'
@@ -784,13 +790,14 @@ Proof.
     (** Cela est résolu en utilisant
         conséquence de hrec_sn indiquée par inv_Seq.
         Voir le mode d'emploi indiqué ci-dessus.
-     *)
+     *) 
     destruct (inv_Seq hrec_sn) as [s1 sn1 sn2].
     (** On termine en utilisant ici SN_While_true *)
-    +
-      (* complétez ici niveau 1 *)
-      
-Admitted.
+    eapply SN_While_true.
+    + apply e.
+    + apply sn1.
+    + apply sn2.      
+Qed. 
 
 (* -------------------------------------------------------------------------- *)
 (** ** Le langage REPEAT *)
