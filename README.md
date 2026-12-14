@@ -92,7 +92,6 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 
 ### 1. Préliminaires théoriques
 - [x] 1.1.1 Hiérarchie de types OCaml (`var`, `aexp`, `winstr`) — `whileb--/src/ast.ml`
-- [x] 1.1.1 Hiérarchie de types OCaml (`var`, `aexp`, `winstr`) — `whileb--/src/ast.ml`
 - [x] 1.1.2 Grammaire WHILEb--
 - [x] 1.1.3 Grammaire sans récursion gauche (`S ::= S1 S' | ε`, `S' ::= ';' S1 S' | ε`)
 - [x] 1.1.4 (*) Grammaire non récursive gauche des expressions (`E ::= T E'`, `T ::= F T'`, …) — `whileb/src/ast.ml`
@@ -105,24 +104,17 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.1.2 Programmes de test, dont l'exemple de l'énoncé et des cas de rejet
 - [x] 2.1.3 (*) Expressions WHILEb (`+`, `.`, `!`, parenthèses ; priorités et associativité à gauche)
 - [ ] 2.1.4 (facultatif) Blancs arbitraires (espaces, tabulations, retours à la ligne)
-- [x] 2.1.1 Analyseur WHILEb-- avec combinateurs, version pure (`p_S`) et version AST (`pr_S`)
-- [x] 2.1.2 Programmes de test, dont l'exemple de l'énoncé et des cas de rejet
-- [x] 2.1.3 (*) Expressions WHILEb (`+`, `.`, `!`, parenthèses ; priorités et associativité à gauche)
-- [ ] 2.1.4 (facultatif) Blancs arbitraires (espaces, tabulations, retours à la ligne)
 
 **2.2 Exécution (OCaml)**
 - [x] 2.2.1 Type d'état + interpréteur SN, chaîné avec l'analyseur dans les tests
 - [x] 2.2.2 (*) Interpréteur pour WHILEb (`eval_bexp`)
-- [x] 2.2.1 Type d'état + interpréteur SN, chaîné avec l'analyseur dans les tests
-- [x] 2.2.2 (*) Interpréteur pour WHILEb (`eval_bexp`)
 
-**2.3 Preuves SN (Rocq, TD6)** — aucun fichier `.v` dans le dépôt pour l'instant
-**2.3 Preuves SN (Rocq, TD6)** — aucun fichier `.v` dans le dépôt pour l'instant
-- [ ] 2.3.1 `reduction_Pcarre_2`
-- [ ] 2.3.2 `SN_SN'`
-- [ ] 2.3.3 `SN'_SN`
-- [ ] 2.3.4 `repeat_while_correct`
-- [ ] 2.3.5 `while_repeat_correct`
+**2.3 Preuves SN (Rocq, TD6)** — `TD06_SN_winstr.v`
+- [x] 2.3.1 `reduction_Pcarre_2`
+- [x] 2.3.2 `SN_SN'`
+- [x] 2.3.3 `SN'_SN`
+- [ ] 2.3.4 `repeat_while_correct` (encore `Admitted`)
+- [ ] 2.3.5 `while_repeat_correct` (encore `Admitted`)
 
 ### 3. Extensions (optionnelles)
 - [ ] 3.1 Preuves SOS (TD7), prioritaires pour dépasser 12 en LT
