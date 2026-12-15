@@ -160,5 +160,11 @@ let () =
   assert (est_invalide_ranalist "i(a){;}{}");
   assert (test_ranalist pr_S "" = (Skip, []));
 
-  print_endline "[OK] Tous les tests ranalist (AST) ont réussi !"
-;;
+  (* 2.1.4 Tests - Gestion des blancs *)
+  assert (parse " a := 1 " = parse "a:=1");
+  assert (parse "a := 1;\n\tb := a" = parse "a:=1;b:=a");
+  assert (parse "w (a) {\n a := 0\n}" = parse "w(a){a:=0}");
+  assert (parse "i (a) { } { }" = parse "i(a){}{}");
+  assert (parse " \n\t " = Skip);
+
+  print_endline "[OK] Tous les tests ranalist (AST) ont réussi !";;

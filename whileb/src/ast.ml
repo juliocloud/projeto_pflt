@@ -17,17 +17,13 @@ type winstr =
   | While of (bexp * winstr)
 
 (*
-  S ::= S2 | epsilon
-  S2 ::= S2 ';' S2 | S1
-  S1 ::= A | I | W
-
   A = V ':=' E
   I = 'i' '(' E ')' '{' S '}' '{' S '}'
   W = 'w' '(' E ')' '{' S '}' 
    
   // V -> value
   // B -> boolean
-  // T -> value or boolean
+  // X -> value or boolean
 
   V ::= 'a' | 'b' | 'c' | 'd'
   B ::= '0' | '1'
@@ -35,6 +31,7 @@ type winstr =
    
   S ::= S1 S' |  epsilon
   S' ::= ';' S1 S' |  epsilon
+  S1 ::= A | I | W
 
   On rajoute les nouvelles règles,
   E ::= E '+' T | T

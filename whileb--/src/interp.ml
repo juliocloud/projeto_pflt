@@ -34,24 +34,24 @@ let rec eval_aexp : (aexp -> state -> bool) =
   | Ava (v) -> get v s 
   | Aco b -> b
 
-let rec exec : (winstr -> state -> state) = fun p s ->
+let rec exec_ast : (winstr -> state -> state) = fun p s ->
   match p with
   | Skip -> s
   | Assign (v, e) -> update v (eval_aexp e s) s
   | If (v, p1, p2) ->
     if get v s
-    then exec p1 s
-    else exec p2 s
+    then exec_ast p1 s
+    else exec_ast p2 s
   | While (v, p) ->
     if get v s
     then
-      let s1 = exec p s in
-      exec (While (v,p)) s1
+      let s1 = exec_ast p s in
+      exec_ast (While (v,p)) s1
     else s
   | Seq (p1, p2) ->
-    let s1 = exec p1 s in
-    let s2 = exec p2 s1 in
+    let s1 = exec_ast p1 s in
+    let s2 = exec_ast p2 s1 in
     s2;;
 
-let executer_programme texte etat =
-  exec (parse_programme texte) etat;;
+let exec_str texte etat =
+  exec_ast (parse texte) etat;;
