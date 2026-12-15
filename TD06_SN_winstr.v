@@ -939,9 +939,16 @@ Fixpoint while_repeat (i:winstr) : rinstr :=
     match i with
     | Skip        => RSkip
     | Assign v a  => RAssign v a
-    | Seq i1 i2   =>
+    | Seq i1 i2   => RSeq (while_repeat i1) (while_repeat i2)
+    | If b i1 i2  => RIf b (while_repeat i1) (while_repeat i2)
+    | While b i   => RIf b (Repeat (while_repeat i) (Bnot b)) (RSkip) 
       (* complétez ici NIVEAU 3 *)
     end.
+
+
+Example test : while_repeat (While Btrue Skip)
+           = RIf Btrue (Repeat RSkip (Bnot Btrue)) RSkip.
+Proof. cbn. reflexivity. Qed.
 
 (** Avant d'aborder la preuve suivante, il est recommandé de tester
     sur un petit programme WHILE qu'après transformation son exécution
@@ -957,6 +964,31 @@ Theorem while_repeat_correct :
   forall i s1 s2, SN i s1 s2 -> SNr (while_repeat i) s1 s2.
 Proof.
   intros i s_1 s_2 sn.
+  induction sn as [
+      (* SN_Skip *) s                                        | 
+      (* SN_Assign *) x a s                                  | 
+      (* SN_Seq *) i1 i2 s s1 s2 sn1 hrec_sn1 sn2 hrec_sn2   | 
+      (* SN_If_true *) cond i1 i2 s s1 b sn hrec_sn       | 
+      (* SN_If_false *) cond i1 i2 s s2 b sn hrec_sn      | 
+      (* SN_While_false *) cond i s b                        | 
+      (* SN_While_true *) cond i s s1 s2 b sn1 hrec_sn1 sn2 hrec_sn2         ].
+  - cbn. apply SNr_Skip.
+  - cbn. apply SNr_Assign.
+  - cbn. eapply SNr_Seq.
+    + apply hrec_sn1.
+    + apply hrec_sn2.
+  - cbn. apply SNr_If_true.
+    + apply b.
+    + apply hrec_sn.
+  - cbn. apply SNr_If_false.
+    + apply b.
+    + apply hrec_sn.
+  - cbn. apply SNr_If_false.
+    + apply b.
+    + apply SNr_Skip.
+      
+      
+      
             (** complétez ici NIVEAU 4 *)
 Admitted.
 
