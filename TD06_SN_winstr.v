@@ -986,7 +986,18 @@ Proof.
   - cbn. apply SNr_If_false.
     + apply b.
     + apply SNr_Skip.
-      
+  - cbn. cbn in hrec_sn2. apply SNr_If_true.
+    + apply b.
+    + inversion hrec_sn2 as [ | | | | | | ]; subst.
+      -- eapply SNr_Repeat_false.
+         ++ apply hrec_sn1.
+         ++ simpl. rewrite H. reflexivity.
+         ++ apply H0.
+      -- inversion H0; subst. eapply SNr_Repeat_true.
+         ++ apply hrec_sn1.
+         ++ simpl. rewrite H. reflexivity.
+Qed.
+
       
       
             (** complétez ici NIVEAU 4 *)
