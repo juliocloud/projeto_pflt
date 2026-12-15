@@ -198,6 +198,6 @@ let () =
   assert (parse "w (a) {\n a := 0\n}" = parse "w(a){a:=0}");
   assert (parse "i (a) { } { }" = parse "i(a){}{}");
   assert (parse " \n\t " = Skip);
-  assert (parse "a := ! b + c . 1" = parse "a:=!b+c.1");;
+  assert (parse "a := ! b + c . 1" = parse "a:=!b+c.1");
 
   print_endline "[OK] Tous les tests ranalist (AST WHILEb) ont réussi !";;
