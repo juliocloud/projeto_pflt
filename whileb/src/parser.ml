@@ -159,8 +159,8 @@ and pr_W : (winstr, char) ranalist = fun l ->
          p_accoferm -+> epsilon_res (While (e, s)))));;
 
 (* 2.1.4 Gestion des blancs *)
-let blanc l =
-  l = ' ' || l = '\t' || l = '\n' || l = '\r';;
+let blanc c =
+  c = ' ' || c = '\t' || c = '\n' || c = '\r';;
 
 let supp_blanc l =
   List.filter (fun c -> not (blanc c)) l;;
