@@ -94,13 +94,13 @@ and p_W : char analist = fun l -> l |>
 ;;
 
 (*Ranalist pour AST*)
-let pr_a : (var, char) ranalist = terminal 'a' -+> epsilon_res A;;
-let pr_b : (var, char) ranalist = terminal 'b' -+> epsilon_res B;;
-let pr_c : (var, char) ranalist = terminal 'c' -+> epsilon_res C;;
-let pr_d : (var, char) ranalist = terminal 'd' -+> epsilon_res D;;
+let pr_a : (var, char) ranalist = p_a -+> epsilon_res A;;
+let pr_b : (var, char) ranalist = p_b -+> epsilon_res B;;
+let pr_c : (var, char) ranalist = p_c -+> epsilon_res C;;
+let pr_d : (var, char) ranalist = p_d -+> epsilon_res D;;
 
-let pr_0 : (bexp, char) ranalist = terminal '0' -+> epsilon_res (Aco false);;
-let pr_1 : (bexp, char) ranalist = terminal '1' -+> epsilon_res (Aco true);;
+let pr_0 : (bexp, char) ranalist = p_0 -+> epsilon_res (Aco false);;
+let pr_1 : (bexp, char) ranalist = p_1 -+> epsilon_res (Aco true);;
 
 let pr_B : (bexp, char) ranalist = pr_0 +| pr_1
 let pr_V : (var, char) ranalist = pr_a +| pr_b +| pr_c +| pr_d
@@ -158,7 +158,14 @@ and pr_W : (winstr, char) ranalist = fun l ->
        p_parferm --> p_accouv -+> pr_S ++> (fun s ->
          p_accoferm -+> epsilon_res (While (e, s)))));;
 
-let parse_programme s =
-  match pr_S (list_of_string s) with
+(* 2.1.4 Gestion des blancs *)
+let blanc c =
+  c = ' ' || c = '\t' || c = '\n' || c = '\r';;
+
+let supp_blanc l =
+  List.filter (fun c -> not (blanc c)) l;;
+
+let parse s =
+  match pr_S (supp_blanc (list_of_string s)) with
   | (p, []) -> p
   | _ -> raise Echec;;
