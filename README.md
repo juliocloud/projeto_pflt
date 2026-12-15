@@ -113,8 +113,8 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.3.1 `reduction_Pcarre_2`
 - [x] 2.3.2 `SN_SN'`
 - [x] 2.3.3 `SN'_SN`
-- [x] 2.3.4 `repeat_while_correct` (encore `Admitted`)
-- [ ] 2.3.5 `while_repeat_correct` (encore `Admitted`)
+- [x] 2.3.4 `repeat_while_correct` 
+- [x] 2.3.5 `while_repeat_correct` 
 
 ### 3. Extensions (optionnelles)
 - [ ] 3.1 Preuves SOS (TD7), prioritaires pour dépasser 12 en LT
