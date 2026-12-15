@@ -14,7 +14,7 @@
 
 (* Exécute un programme sous forme de chaîne depuis une mémoire vide *)
 let run (code : string) : state =
-  executer_programme code []
+  exec_str code []
 
 let () =
   (* 1. Programme vide et affectations simples *)
@@ -43,10 +43,10 @@ let () =
   assert (get C s5 = false);
   assert (get D s5 = false);
 
-  assert (executer_programme "" [] = []);
-  assert (executer_programme "a:=1" [] = [(A, true)]);
+  assert (exec_str "" [] = []);
+  assert (exec_str "a:=1" [] = [(A, true)]);
   assert (
-    executer_programme "a:=1;b:=a" []
+    exec_str "a:=1;b:=a" []
     = [(A, true); (B, true)]
   );
 

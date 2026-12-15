@@ -14,7 +14,7 @@
 
 (* Exécute un programme WHILEb depuis une mémoire vide *)
 let run (code : string) : state =
-  executer_programme code []
+  exec_str code []
 
 (* ========================================================================== *)
 (* 1. Tests unitaires de la mémoire et de l'évaluation booléenne              *)
@@ -98,10 +98,10 @@ let () =
   assert (get C s_sujet = false);
   assert (get D s_sujet = false);
 
-  assert (executer_programme "" [] = []);
-  assert (executer_programme "a:=1" [] = [(A, true)]);
+  assert (exec_str "" [] = []);
+  assert (exec_str "a:=1" [] = [(A, true)]);
   assert (
-    executer_programme "a:=1;b:=a" []
+    exec_str "a:=1;b:=a" []
     = [(A, true); (B, true)]
   );
 

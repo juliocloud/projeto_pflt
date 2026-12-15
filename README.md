@@ -10,7 +10,7 @@ lib/anacomb.ml          combinateurs d'analyseurs (analist / ranalist), fournis 
 whileb--/               langage simplifié WHILEb-- (conditions = variable, affectation = 0/1/variable)
   src/ast.ml            1.1.1 types OCaml, 1.1.2 et 1.1.3 grammaires, 1.2.1 règles SN du if
   src/parser.ml         2.1.1 analyseur (p_* sans résultat, pr_* construisant l'AST)
-  src/interp.ml         2.2.1 état + interpréteur SN (exec)
+  src/interp.ml         2.2.1 état + interpréteur SN (exec_ast)
   tests/                2.1.2 tests de l'analyseur et de l'interpréteur
 whileb/                 langage complet WHILEb (expressions booléennes + . ! et parenthèses)
   src/ast.ml            1.1.4 grammaire non récursive gauche des expressions, AST bexp
@@ -40,7 +40,7 @@ Chaque script affiche des lignes `[OK] ...` ; un test qui échoue lève `Assert_
 #use "whileb/src/interp.ml";;
 let (ast, reste) = pr_S (list_of_string "a:=1;b:=1;c:=1;w(a){i(c){c:=0;a:=b}{b:=0;c:=a}}");;
 (* reste = [] *)
-exec ast [];;   (* état final : a = b = c = 0 *)
+exec_ast ast [];;   (* état final : a = b = c = 0 *)
 ```
 
 L'état est une liste d'association `(var * bool) list` ; une variable absente vaut `false` (0).
@@ -53,7 +53,7 @@ lib/anacomb.ml          combinateurs d'analyseurs (analist / ranalist), fournis 
 whileb--/               langage simplifié WHILEb-- (conditions = variable, affectation = 0/1/variable)
   src/ast.ml            1.1.1 types OCaml, 1.1.2 et 1.1.3 grammaires, 1.2.1 règles SN du if
   src/parser.ml         2.1.1 analyseur (p_* sans résultat, pr_* construisant l'AST)
-  src/interp.ml         2.2.1 état + interpréteur SN (exec)
+  src/interp.ml         2.2.1 état + interpréteur SN (exec_ast)
   tests/                2.1.2 tests de l'analyseur et de l'interpréteur
 whileb/                 langage complet WHILEb (expressions booléennes + . ! et parenthèses)
   src/ast.ml            1.1.4 grammaire non récursive gauche des expressions, AST bexp
@@ -83,7 +83,7 @@ Chaque script affiche des lignes `[OK] ...` ; un test qui échoue lève `Assert_
 #use "whileb/src/interp.ml";;
 let (ast, reste) = pr_S (list_of_string "a:=1;b:=1;c:=1;w(a){i(c){c:=0;a:=b}{b:=0;c:=a}}");;
 (* reste = [] *)
-exec ast [];;   (* état final : a = b = c = 0 *)
+exec_ast ast [];;   (* état final : a = b = c = 0 *)
 ```
 
 L'état est une liste d'association `(var * bool) list` ; une variable absente vaut `false` (0).

@@ -74,21 +74,21 @@ and p_S1 : char analist = fun l -> l |>
 ;;
 
 (*Ranalist pour AST*)
-let pr_a : (var, char) ranalist = terminal 'a' -+> epsilon_res A;;
-let pr_b : (var, char) ranalist = terminal 'b' -+> epsilon_res B;;
-let pr_c : (var, char) ranalist = terminal 'c' -+> epsilon_res C;;
-let pr_d : (var, char) ranalist = terminal 'd' -+> epsilon_res D;;
+let pr_a : (var, char) ranalist = p_a -+> epsilon_res A;;
+let pr_b : (var, char) ranalist = p_b -+> epsilon_res B;;
+let pr_c : (var, char) ranalist = p_c -+> epsilon_res C;;
+let pr_d : (var, char) ranalist = p_d -+> epsilon_res D;;
 
-let pr_0 : (aexp, char) ranalist = terminal '0' -+> epsilon_res (Aco false);;
-let pr_1 : (aexp, char) ranalist = terminal '1' -+> epsilon_res (Aco true);;
+let pr_0 : (aexp, char) ranalist = p_0 -+> epsilon_res (Aco false);;
+let pr_1 : (aexp, char) ranalist = p_1 -+> epsilon_res (Aco true);;
 
-let pr_B : (aexp, char) ranalist = pr_0 +| pr_1
-let pr_V : (var, char) ranalist = pr_a +| pr_b +| pr_c +| pr_d
+let pr_B : (aexp, char) ranalist = pr_0 +| pr_1;;
+let pr_V : (var, char) ranalist = pr_a +| pr_b +| pr_c +| pr_d;;
 let pr_T : (aexp, char) ranalist = fun l ->
   l |>
   (pr_V ++> (fun v ->
       epsilon_res (Ava v)))
-  +| pr_B
+  +| pr_B;;
 
 
 let _ = pr_V (list_of_string "a");;
@@ -97,7 +97,7 @@ let pr_A : (winstr, char) ranalist = fun l ->
   l |>
   pr_V ++> (fun v ->
       p_eq -+> pr_T ++> (fun e ->
-          epsilon_res (Assign (v, e))))
+          epsilon_res (Assign (v, e))));;
 
 
 let rec pr_S : (winstr, char) ranalist = fun l ->
@@ -122,7 +122,14 @@ and pr_W : (winstr, char) ranalist = fun l ->
        p_parferm --> p_accouv -+> pr_S ++> (fun s ->
          p_accoferm -+> epsilon_res (While (v, s)))));;
 
-let parse_programme s =
-  match pr_S (list_of_string s) with
+(* 2.1.4 Gestion des blancs *)
+let blanc l =
+  l = ' ' || l = '\t' || l = '\n' || l = '\r';;
+
+let supp_blanc l =
+  List.filter (fun c -> not (blanc c)) l;;
+
+let parse s =
+  match pr_S (supp_blanc (list_of_string s)) with
   | (p, []) -> p
   | _ -> raise Echec;;
