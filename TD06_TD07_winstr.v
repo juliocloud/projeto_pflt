@@ -1472,8 +1472,27 @@ puis le théorème désiré sur l'état finant atteint par (Pcarre n).
 
 
 (** ** Définir une version fonctionnelle de SOS_1 *)
-Fixpoint f_SOS_1 (i : winstr) (s : state) : config.
-Admitted.
+Fixpoint f_SOS_1 (i : winstr) (s : state) : config :=
+  match i with
+  | Skip => Final s
+  | Assign x a => Final (update s x (evalA a s))
+  | Seq i1 i2 =>
+      match f_SOS_1 i1 s with
+      | Final s1 => Inter i2 s1
+      | Inter i1' s1 => Inter (Seq i1' i2) s1
+      end
+  | If b i1 i2 =>
+      if evalB b s then Inter i1 s
+      else Inter i2 s
+  | While b i1 =>
+      Inter (If b (Seq i1 (While b i1)) Skip) s
+  end.
+
+Compute (f_SOS_1 Skip [1;2]).
+Compute (f_SOS_1 (Assign 0 (Aco 5)) [1;2]).
+Compute (f_SOS_1 (Seq Skip Skip) [1;2]).
+Compute (f_SOS_1 (If Btrue Skip Skip) [1;2]).
+Compute (f_SOS_1 (While Bfalse Skip) [1;2]).
 
 (** ** Utilisation de f_SOS_1 pour éviter les eapply SOS_again *)
 
@@ -1485,13 +1504,29 @@ Eval cbn in (f_SOS_1 PC0 [0;0;1]).
 
 Definition PC2 := Seq corps_carre PC0.
 Definition PC1 := If (Bnot (Beqnat Ir (Aco 2))) PC2 Skip.
+Definition PC3 := Seq (Seq incrX incrY) PC0.
+Definition PC4 := Seq incrY PC0.
+
+Eval cbn in (f_SOS_1 PC1 [0;0;1]).
+Eval cbn in (f_SOS_1 PC2 [0;0;1]).
+Eval cbn in (f_SOS_1 PC3 [1;0;1]).
+Eval cbn in (f_SOS_1 PC4 [1;1;1]).
 
 (** On vérifie la progression *)
-(* f_SOS_1 n'étant pas encore défini, ce test ne passe pas par reflexivity :
-Fact fa1 : f_SOS_1 PC0 [0;0;1] = Inter PC1 [0;0;1]. reflexivity. Qed. *)
 Fact fa1 : f_SOS_1 PC0 [0;0;1] = Inter PC1 [0;0;1].
-Admitted.
-Eval cbn in (f_SOS_1 PC1 [0;0;1]).
+Proof. reflexivity. Qed.
+
+Fact fa2 : f_SOS_1 PC1 [0;0;1] = Inter PC2 [0;0;1].
+Proof. reflexivity. Qed.
+
+Fact fa3 : f_SOS_1 PC2 [0;0;1] = Inter PC3 [1;0;1].
+Proof. reflexivity. Qed.
+
+Fact fa4 : f_SOS_1 PC3 [1;0;1] = Inter PC4 [1;1;1].
+Proof. reflexivity. Qed.
+
+Fact fa5 : f_SOS_1 PC4 [1;1;1] = Inter PC0 [1;1;3].
+Proof. reflexivity. Qed.
 (** Continuer, on retombe sur PC0 après quelques étapes. *)
 
 (** Utilisation sur un lemme SOS *)
@@ -1501,7 +1536,21 @@ Proof.
   change Pcarre_2 with PC0.
   apply SOS_again with (Inter PC1 [0;0;1]).
   { apply SOS1_While. }
-Admitted.
+ apply SOS_again with (Inter PC2 [0;0;1]).
+  { apply SOS1_If_true. reflexivity. }
+  apply SOS_again with (Inter PC3 [1;0;1]).
+  { apply SOS1_Seqi.
+    apply SOS1_Seqf.
+    apply SOS1_Assign. }
+  apply SOS_again with (Inter PC4 [1;1;1]).
+  { apply SOS1_Seqi.
+    apply SOS1_Seqf.
+    apply SOS1_Assign. }
+  apply SOS_again with (Inter PC0 [1;1;3]).
+  { apply SOS1_Seqf.
+    apply SOS1_Assign. }
+  apply SOS_stop.
+Qed.
 
 (** ** Théorèmes généraux reliant SOS_1 et f_SOS_1 *)
 
