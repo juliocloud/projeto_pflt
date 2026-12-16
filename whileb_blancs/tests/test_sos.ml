@@ -13,12 +13,6 @@
 #use "interp.ml";;
 #use "sos.ml";;
 
-(* Parse une chaîne WHILEb en AST *)
-let parse (code : string) : winstr =
-  let (ast, reste) = pr_S (list_of_string code) in
-  assert (reste = []);
-  ast
-
 (* Compare un état SOS (abstrait) et un état SN (liste) sur toutes les variables *)
 let meme_etat (s_sos : State.t) (s_sn : state) : bool =
   State.get A s_sos = get A s_sn
@@ -88,19 +82,23 @@ let () =
      assert (State.get A s1 = false)
    | Final _ -> assert false);
 
-  (* Boucle while fausse : termine en Final *)
-  (match faire_un_pas (While (Aco false, Assign (A, Aco true))) s0 with
-   | Final s -> assert (State.get A s = false)
-   | Inter _ -> assert false);
+  (* Boucle while fausse : dépliage en If *)
+  let corps = Assign (A, Aco true) in
+  let boucle = While (Aco false, corps) in
+  (match faire_un_pas boucle s0 with
+  | Inter (p_reste, s1) ->
+      assert (p_reste = If (Aco false, Seq (corps, boucle), Skip));
+      assert (State.get A s1 = false)
+  | Final _ -> assert false);
 
-  (* Boucle while vraie : dépliage en Seq (corps, While ...) *)
+  (* Boucle while vraie : dépliage en If *)
   let corps = Assign (A, Aco true) in
   let boucle = While (Bnot (Ava A), corps) in
   (match faire_un_pas boucle s0 with
-   | Inter (p_reste, s1) ->
-     assert (p_reste = Seq (corps, boucle));
-     assert (State.get A s1 = false)
-   | Final _ -> assert false);
+  | Inter (p_reste, s1) ->
+      assert (p_reste = If (Bnot (Ava A), Seq (corps, boucle), Skip));
+      assert (State.get A s1 = false)
+  | Final _ -> assert false);
 
   print_endline "[OK] Tests unitaires de faire_un_pas (3.4.2) réussis !"
 ;;
@@ -116,9 +114,9 @@ let () =
   assert (pas_seq = 2);
   assert (State.get A s_seq = true && State.get B s_seq = true);
 
-  (* w(!a){a:=1} : pas 1 = dépliage, pas 2 = a:=1, pas 3 = sortie while *)
+  (* w(!a){a:=1} : 6 transitions SOS *)
   let (s_w, pas_w) = executer_compteur (parse "w(!a){ a := 1 }") in
-  assert (pas_w = 3);
+  assert (pas_w = 6);
   assert (State.get A s_w = true);
 
   (* Vérification d'équivalence entre l'interpréteur SOS et l'interpréteur SN *)
@@ -144,7 +142,7 @@ let () =
   ] in
   List.iter (fun code ->
     let ast = parse code in
-    let etat_sn = exec ast [] in
+    let etat_sn = exec_ast ast [] in
     let etat_sos = executer ast in
     assert (meme_etat etat_sos etat_sn)
   ) programmes;

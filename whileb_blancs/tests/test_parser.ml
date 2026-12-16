@@ -212,3 +212,21 @@ let () =
 
   print_endline "[OK] Tous les tests de blancs et indentations (2.1.4) ont réussi !"
 ;;
+
+  (* Tests des séparateurs *)
+let () =
+  let invalides = [
+    "a:=1;";
+    ";a:=1";
+    "a:=1;;b:=0";
+    ";";
+    "w(a){b:=1;}";
+    "i(a){;}{}"
+  ] in
+  List.iter (fun s ->
+    assert (est_invalide_analist s);
+    assert (est_invalide_ranalist s)
+  ) invalides;
+
+  print_endline "[OK] Tests des séparateurs réussis !"
+;;
