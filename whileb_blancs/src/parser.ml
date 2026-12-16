@@ -145,3 +145,8 @@ and pr_W : (winstr, char) ranalist = fun l ->
   l |> (p_w --> p_parouv -+> pr_E ++> (fun e ->
           p_parferm --> p_accouv -+> pr_S ++> (fun s ->
             p_accoferm -+> epsilon_res (While (e, s)))))
+
+let parse s =
+  match pr_S (list_of_string s) with
+  | (p, []) -> p
+  | _ -> raise Echec;;

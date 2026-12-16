@@ -16,7 +16,7 @@
 let run (code : string) : state =
   let (ast, reste) = pr_S (list_of_string code) in
   assert (reste = []);
-  exec ast []
+  exec_ast ast []
 
 (* ========================================================================== *)
 (* 1. Tests unitaires de la mémoire et de l'évaluation booléenne              *)

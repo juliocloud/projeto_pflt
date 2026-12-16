@@ -158,7 +158,7 @@ and pr_W : (winstr, char) ranalist = fun l ->
        p_parferm --> p_accouv -+> pr_S ++> (fun s ->
          p_accoferm -+> epsilon_res (While (e, s)))));;
 
-(* 2.1.4 Gestion des blancs *)
+(* 2.1.4 Gestion des blancs (version reduite). La officiel c'est dans whileb_blancs/src/parser.ml *)
 let blanc c =
   c = ' ' || c = '\t' || c = '\n' || c = '\r';;
 

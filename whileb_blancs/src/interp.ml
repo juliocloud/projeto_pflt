@@ -1,4 +1,4 @@
-(* Ajout des chemins de recherche (depuis la racine, le sous-projet ou tests/) *)
+(* Ajout des chemins de recherche (depuis la racine, whileb_blancs/ ou tests/) *)
 #directory "lib";;
 #directory "../lib";;
 #directory "../../lib";;
@@ -9,11 +9,7 @@
 (* Chargement des dépendances *)
 #use "anacomb.ml";;
 #use "ast.ml";;
-#use "parser.ml";;(* Ajout des chemins de recherche (depuis la racine ou depuis un sous-dossier) *)
-#directory "lib";;
-#directory "src";;
-#directory "../lib";;
-#directory "../src";;
+#use "parser.ml";;
 
 type state = (var * bool) list
 
@@ -41,21 +37,24 @@ let rec eval_bexp : (bexp -> state -> bool) =
   | Bor (e1, e2) -> (eval_bexp e1 s) || (eval_bexp e2 s)
   | Bnot e -> not (eval_bexp e s)
     
-let rec exec : (winstr -> state -> state) = fun p s ->
+let rec exec_ast : (winstr -> state -> state) = fun p s ->
   match p with
   | Skip -> s
   | Assign (v, e) -> update v (eval_bexp e s) s
   | If (e, p1, p2) ->
     if eval_bexp e s
-    then exec p1 s
-    else exec p2 s
+    then exec_ast p1 s
+    else exec_ast p2 s
   | While (e, p) ->
     if eval_bexp e s
     then
-      let s1 = exec p s in
-      exec (While (e,p)) s1
+      let s1 = exec_ast p s in
+      exec_ast (While (e,p)) s1
     else s
   | Seq (p1, p2) ->
-    let s1 = exec p1 s in
-    let s2 = exec p2 s1 in
+    let s1 = exec_ast p1 s in
+    let s2 = exec_ast p2 s1 in
     s2
+
+let exec_str texte etat =
+  exec_ast (parse texte) etat;;
