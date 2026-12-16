@@ -115,7 +115,7 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
     - [ ] `SOS_Pcarre_2_fini`
     - [ ] `SOS_Pcarre_2_fin_V1`
   - [ ] 3.1.3 Pcarre et Pcarre_inf
-  - [x] 3.1.4 Version fonctionnelle de SOS_1
+  - [x] 3.1.4 Version fonctionnelle de SOS_1 (Camila PENHA)
 - 3.4 (*) Mécanique d'état et interpréteur SOS (OCaml) — `whileb_blancs/src/sos.ml`
   - [x] 3.4.1 Module abstrait immuable `State : STATE` (`init`, `get`, `update`, `eval_bexp`, `affecter`) et justification contre les structures mutables
   - [x] 3.4.2 Type `config` (`Inter` / `Final`) et fonction de transition `faire_un_pas`
