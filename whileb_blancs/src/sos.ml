@@ -113,9 +113,7 @@ let rec faire_un_pas : winstr -> State.t -> config = fun p s ->
     then Inter (p1, s)
     else Inter (p2, s)
   | While (e, corps) ->
-    if State.eval_bexp e s
-    then Inter (Seq (corps, While (e, corps)), s)
-    else Final s
+    Inter (If (e, Seq (corps, While (e, corps)), Skip), s)
 
 (* 3.4.3 : Exécution complète jusqu'à une configuration finale *)
 
