@@ -937,7 +937,7 @@ Proof.
     | cond i1 i2 s s2 e snr hrec_snr
     | i cond s s1 snr hrec_snr e
     | i cond s s1 s2 snr1 hrec_snr1 e snr2 hrec_snr2
-    ]; cbn. (* explique pourquoi cbn (je vais oublier pendant la soutenance :p)*)
+    ]; cbn.
   - apply SN_Skip.
   - apply SN_Assign. 
   - eapply SN_Seq. 

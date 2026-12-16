@@ -20,7 +20,7 @@ whileb/                       langage complet WHILEb (expressions booléennes + 
 whileb_blancs/                version étendue de WHILEb (blancs par combinateurs + interpréteur SOS et mode interactif)
   src/ast.ml                  1.1.4 grammaire et AST WHILEb
   src/parser.ml               2.1.3 & 2.1.4 analyseur avec combinateurs de blancs (p_blancs, tok) préservant ':='
-  src/interp.ml               2.2.2 interpréteur SN (eval_bexp, exec)
+  src/interp.ml               2.2.2 interpréteur SN (eval_bexp, exec_ast)
   src/sos.ml                  3.4 module abstrait State immuable + interpréteur SOS (config, faire_un_pas, executer) ; 3.5 compteur et mode interactif
   src/demo_interactif.ml      3.5 démonstration interactive pas à pas dans le terminal
   tests/                      test_parser.ml (2.1.3/2.1.4), test_interp.ml (2.2.2), test_sos.ml (3.4, équivalence SOS/SN, 3.5)
@@ -99,8 +99,8 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO et Kauan MIRANDA TAVARES)
 - [x] 2.3.3 `SN'_SN`(Kauan MIRANDA TAVARES)
-- [x] 2.3.4 `repeat_while_correct`
-- [x] 2.3.5 `while_repeat_correct`
+- [x] 2.3.4 `repeat_while_correct` (Kauan MIRANDA TAVARES)
+- [x] 2.3.5 `while_repeat_correct` (Kauan MIRANDA TAVARES)
 
 ### 3. Extensions (optionnelles)
 - 3.1 Preuves SOS (TD7) — `TD06_TD07_winstr.v`, section TD7
