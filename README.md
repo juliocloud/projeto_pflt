@@ -17,23 +17,46 @@ whileb/                 langage complet WHILEb (expressions booléennes + . ! et
   src/parser.ml    2.1.3 analyseur étendu (p_E/pr_E, priorités et associativité à gauche), 2.1.4 gestion des blancs
   src/interp.ml         2.2.2 interpréteur SN avec eval_bexp
   tests/                tests de l'analyseur et de l'interpréteur WHILEb
-TD06_TD07_winstr.v      fichier Rocq unique (LT) : partie commune + TD6 (SN, 2.3) + TD7 (SOS, 3.1/3.8)
+TD06_SN_winstr.v        2.3 preuves SN en Rocq
 projet.pdf              énoncé
 ```
 
-Chaque fichier charge ses dépendances lui-même (`parser.ml` → `anacomb.ml` + `ast.ml`,
-`interp.ml` → `parser.ml`) et peut être lancé depuis la racine, depuis le sous-projet ou depuis `tests/`.
+Dans `whileb--/` et `whileb/`, chaque fichier charge ses dépendances lui-même.
+Dans `whileb_blancs/`, les fichiers sources (`ast.ml`, `parser.ml`, `interp.ml`, `sos.ml`) sont des modules purs sans `#use` ; les scripts de `tests/` et `demo_interactif.ml` chargent les dépendances dans l'ordre et peuvent être lancés depuis la racine, depuis `whileb_blancs/` ou depuis `tests/`.
 
-## Lancer les tests
+## Lancer les tests et démonstrations
+
+Depuis la racine du dépôt :
 
 ```sh
+# WHILEb-- (2.1.1, 2.1.2, 2.2.1)
 ocaml whileb--/tests/test_parser.ml
 ocaml whileb--/tests/test_interp.ml
+
+# WHILEb (2.1.3, 2.2.2)
 ocaml whileb/tests/test_parser.ml
 ocaml whileb/tests/test_interp.ml
+
+# WHILEb avec blancs par combinateurs et interpréteur SOS (2.1.4, 3.4, 3.5)
+ocaml whileb_blancs/tests/test_parser.ml
+ocaml whileb_blancs/tests/test_interp.ml
+ocaml whileb_blancs/tests/test_sos.ml
 ```
 
 Chaque script affiche des lignes `[OK] ...` ; un test qui échoue lève `Assert_failure` (code de sortie ≠ 0).
+
+### Mode interactif pas à pas (3.5)
+
+À lancer dans un terminal système :
+
+```sh
+ocaml whileb_blancs/src/demo_interactif.ml
+```
+
+Appuyez sur `Entrée` pour lancer l'exemple indenté du sujet (ou saisissez un programme WHILEb personnalisé), puis utilisez :
+- `Entrée` : avancer d'une transition `SOS_1`
+- `c` : terminer l'exécution sans pause
+- `q` : interrompre l'exécution
 
 ## Utilisation dans le toplevel
 
@@ -51,6 +74,7 @@ exec_str "b := a" [(A, true)];;
 ```
 
 L'état est une liste d'association `(var * bool) list` ; une variable absente vaut `false` (0).
+Dans `whileb_blancs/src/sos.ml`, cette représentation est encapsulée dans le module abstrait immuable `State : STATE` afin d'éviter les effets de bord liés aux structures mutables (comme `array`).
 
 ## Avancement
 
@@ -67,7 +91,7 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.1.1 Analyseur WHILEb-- avec combinateurs, version pure (`p_S`) et version AST (`pr_S`)
 - [x] 2.1.2 Programmes de test, dont l'exemple de l'énoncé et des cas de rejet
 - [x] 2.1.3 (*) Expressions WHILEb (`+`, `.`, `!`, parenthèses ; priorités et associativité à gauche)
-- [x] 2.1.4 (facultatif) Blancs arbitraires (espaces, tabulations, retours à la ligne) — suppression des blancs avant l'analyse syntaxique dans `parse`
+- [x] 2.1.4 (facultatif) Blancs arbitraires (espaces, tabulations, retours à la ligne) — implémenté par combinateurs (`p_blancs`, `tok`) dans `whileb_blancs/src/parser.ml` (préserve l'atomicité de `:=`)
 
 **2.2 Exécution (OCaml)**
 - [x] 2.2.1 Type d'état + interpréteur SN (`exec_ast`, `exec_str`), tests avec un état initial vide ou non vide
@@ -77,36 +101,29 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.3 `SN'_SN`
-- [x] 2.3.4 `repeat_while_correct` 
-- [x] 2.3.5 `while_repeat_correct` 
+- [x] 2.3.4 `repeat_while_correct`
+- [x] 2.3.5 `while_repeat_correct`
 
 ### 3. Extensions (optionnelles)
-- 3.1 Preuves SOS (TD7) — `TD06_TD07_winstr.v`, section TD7
-  - 3.1.1 Propriétés générales
-    - [x] Formaliser la transitivité de SOS (`SOS_trans`) (Júlio César JURIOLLI FILHO)
-    - [x] Démontrer `SOS_trans` (Júlio César JURIOLLI FILHO)
-    - [x] Énoncer en français la propriété de `SOS_seqf` (commentaire au-dessus du lemme) (Júlio César JURIOLLI FILHO)
-  - 3.1.2 Pcarre_2
-    - [x] `SOS_Pcarre_2_1er_tour` (Júlio César JURIOLLI FILHO)
-    - [ ] `SOS_Pcarre_inf_1er_tour`
-    - [ ] Signification de `SOS_Pcarre_2_2e_tour`
-    - [ ] `SOS_Pcarre_2_fini`
-    - [ ] `SOS_Pcarre_2_fin_V1`
+- 3.1 Preuves SOS (TD7)
+  - [ ] 3.1.1 Proprietes
+  - [ ] 3.1.2 Pcarre2
   - [ ] 3.1.3 Pcarre et Pcarre_inf
-  - [ ] 3.1.4 Version fonctionnelle de SOS_1
+  - [ ] 3.1.4 SOS1 Fonctionel
 - [ ] 3.6 Threads
 - [ ] 3.8 Preuves Rocq avancées
-- [ ] Autres : 3.2, 3.3, 3.4, 3.5, 3.7, 3.9, 3.10
+- [ ] Autres : 3.2, 3.3, 3.7, 3.9, 3.10
 
 ## Paliers de note (indicatifs)
 
 | Palier | Contenu | Note |
 |---|---|---|
 | 1 | Partie 1 + 2.1 + 2.2 (fait) | Base PF (barème non précisé ; combinateurs mieux notés) |
-| 2 | 2.3 bien réalisé | LT ≈ 11–12/20 (selon l'énoncé) |
-| 3 | Parties 1 et 2 complètes + extensions (3.1, 3.6, 3.8) | > 12/20 |
+| 2 | 2.3 bien réalisé (fait) | LT ≈ 11–12/20 (selon l'énoncé) |
+| 3 | Parties 1 et 2 complètes + extensions (3.4, 3.5 côté OCaml ; 3.1, 3.6, 3.8 côté Rocq) | > 12/20 |
 
 Seul le palier LT 11–12 est chiffré dans l'énoncé ; le reste est une estimation.
 
 ## Prochaines étapes
-1. Extensions SOS : 3.1 (TD7) puis 3.8 ; côté OCaml, 3.4/3.5 (interpréteur SOS pas à pas)
+1. Preuves Rocq 2.3 (TD6) : ajouter un dossier `rocq/` avec le fichier du TD complété
+2. Extensions SOS : 3.1 (TD7) puis 3.8 ; côté OCaml, 3.4/3.5 (interpréteur SOS pas à pas)
