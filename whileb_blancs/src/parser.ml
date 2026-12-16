@@ -46,13 +46,13 @@ let p_X : char analist = p_V -| p_B
 
 (* Définitions mutuellement récursives pour la grammaire WHILEb *)
 let rec p_S : char analist = fun l ->
-  l |> (p_blancs --> p_S1 --> p_S')
+  l |> (p_blancs --> ((p_S1 --> p_S') -| epsilon))
 
 and p_S' : char analist = fun l ->
   l |> (p_pvir --> p_S1 --> p_S') -| epsilon
 
 and p_S1 : char analist = fun l ->
-  l |> p_A -| p_I -| p_W -| epsilon
+  l |> p_A -| p_I -| p_W
 
 and p_E : char analist = fun l ->
   l |> p_T --> p_E'
@@ -102,14 +102,14 @@ let pr_X : (bexp, char) ranalist = fun l ->
     +| pr_B
 
 let rec pr_S : (winstr, char) ranalist = fun l ->
-  l |> ((p_blancs -+> pr_S1) ++> (fun s -> pr_S' s))
+  l |> (p_blancs -+> ((pr_S1 ++> (fun s -> pr_S' s)) +| epsilon_res Skip))
 
 and pr_S' (acc : winstr) : (winstr, char) ranalist = fun l ->
   l |> (p_pvir -+> pr_S1 ++> (fun s -> pr_S' (Seq (acc, s))))
     +| epsilon_res acc
 
 and pr_S1 : (winstr, char) ranalist = fun l ->
-  l |> pr_A +| pr_I +| pr_W +| epsilon_res Skip
+  l |> pr_A +| pr_I +| pr_W
 
 and pr_E : (bexp, char) ranalist = fun l ->
   l |> pr_T ++> (fun t -> pr_E' t)
