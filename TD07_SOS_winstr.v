@@ -105,6 +105,9 @@ Fixpoint evalB (b : bexp) (s : state) : bool :=
 
 (** * SOS (Sémantique opérationnelle à petits pas) du langage While *)
 
+(* Inter i s -> il nous reste i à executer, et on est dans l'etat s
+ config répond au question "où on est dans l'éxecution?"
+ *)
 Inductive config :=
 | Inter : winstr -> state -> config
 | Final : state -> config.
@@ -136,18 +139,82 @@ Inductive SOS_1: winstr -> state -> config -> Prop :=
                  SOS_1 (While b i) s (Inter (If b (Seq i (While b i)) Skip) s)
 .
 
+Lemma mais : SOS_1 (Assign 0 (Apl (Ava 0) (Aco 1))) [0] (Final [1]).
+Proof. 
+  apply SOS1_Assign.
+Qed.
+
+Lemma seq : SOS_1 (Seq (Assign 0 (Aco 1)) (Assign 1 (Aco 2))) [0;0] (Inter (Assign 1 (Aco 2)) [1;0]).
+Proof.
+  apply SOS1_Seqf.
+  apply SOS1_Assign.
+Qed.
+
+Definition corps := Assign 0 (Apl (Ava 0) (Aco 1)).
+Definition cond := Bnot (Beqnat (Ava 0) (Aco 2)).
+Definition while_def := While (cond) (corps).
+Lemma while_ : SOS_1 (while_def) [0] (Inter (If (cond) ( Seq corps while_def) (Skip)) [0]).
+Proof.
+    apply SOS1_While.  
+Qed.
+
+Lemma seq2 : SOS_1 (Seq (Seq (Assign 0 (Aco 1)) (Assign 0 (Aco 2))) (Assign 0 (Aco 3))) [0] (Inter (Seq (Assign 0 (Aco 2)) (Assign 0 (Aco 3))) [1]).
+Proof.
+  apply SOS1_Seqi.
+  apply SOS1_Seqf.
+  apply SOS1_Assign.   
+Qed.
+
+(* Quelques tests : *)
+Definition ast := Seq (Skip) (Assign 0 (Aco 2)).
+
+Definition inter := Assign 0 (Aco 2).
+
+Lemma foo :  SOS_1 ast [0;0] (Inter (inter) [0;0]).
+Proof.
+  cbv.
+  apply SOS1_Seqf.
+  apply SOS1_Skip.
+Qed.
+
+Definition ast2 := Seq 
+                      (Seq 
+                          (Assign 0 (Aco 0))
+                            (Assign 1 (Aco 2))
+                      ) (
+                          While (Bnot (Beqnat (Ava 0) (Ava 1)))
+                            (Assign 0 (Apl (Ava 0) (Aco 1)))
+                            
+                      )
+                      
+.
+Definition inter2 := Inter (Seq (Assign 1 (Aco 2)) (While (Bnot (Beqnat (Ava 0) (Ava 1))) (Assign 0 (Apl (Ava 0) (Aco 1))))) [0;0].
+
+
+Lemma f : SOS_1 ast2 [0;0] inter2.
+Proof.
+  cbv. 
+  apply SOS1_Seqi.
+  apply SOS1_Seqf.
+  apply SOS1_Assign.
+Qed.
+                      
+                     
+                        
+                          
 (** Fermeture réflexive-transitive de SOS_1 *)
 (** Cette sémantique donne toutes les configurations atteignables
     par un (AST de) programme en partant d'un état initial.
  *)
 
+Definition assign_test := Seq (Assign 0 (Aco 2)) (Assign 0 (Aco 0)).
 Inductive SOS : config -> config -> Prop :=
 | SOS_stop  : forall c, SOS c c
 | SOS_again : forall i1 s1 c2 c3,
               SOS_1 i1 s1 c2 -> SOS c2 c3 ->
               SOS (Inter i1 s1) c3.
 
-
+ 
 (* ========================================================================== *)
 
 Definition N0 := Aco 0.
@@ -156,7 +223,28 @@ Definition N2 := Aco 2.
 Definition N3 := Aco 3.
 Definition N4 := Aco 4.
 
+Lemma f2 : SOS (Inter (Seq (Assign 0 (Aco 2)) (Assign 1 (Aco 3))) [0;0]) (Final [2;3]).
 
+Proof.
+  eapply SOS_again.
+  - apply SOS1_Seqf. apply SOS1_Assign. 
+  - cbn. eapply SOS_again.
+    + apply SOS1_Assign. 
+    + cbn. apply SOS_stop.
+Qed.
+
+Lemma fff : SOS (Inter (Seq (Assign 0 (Aco 1)) (Assign 0 (Aco 2))) [0]) (Final [2]).
+Proof.
+  eapply SOS_again.
+  - apply SOS1_Seqf. apply SOS1_Assign. 
+  - cbn. eapply SOS_again.
+    + apply SOS1_Assign. 
+    + cbn. apply SOS_stop.
+      
+    
+Qed.
+
+    
 (** * I *)
 
 (** *** Calcul du carré avec des additions *)
@@ -179,10 +267,24 @@ Definition Pcarre n := While (Bnot (Beqnat Ir (Aco n))) corps_carre.
 Definition Pcarre_inf := While Btrue corps_carre.
 
 Lemma SOS_Pcarre_2_1er_tour : SOS (Inter Pcarre_2 [0;0;1]) (Inter Pcarre_2 [1; 1; 3]).
-Proof.
+Proof. 
+  cbv.  
   eapply SOS_again.
-  { apply SOS1_While. }
-Admitted.
+  - apply SOS1_While.  
+  - eapply SOS_again.
+    + apply SOS1_If_true. reflexivity.
+    + eapply SOS_again.
+      -- apply SOS1_Seqi. apply SOS1_Seqf. apply SOS1_Assign.
+      -- eapply SOS_again.
+         ++ apply SOS1_Seqi. apply SOS1_Seqf. apply SOS1_Assign. 
+         ++ eapply SOS_again.
+            --- apply SOS1_Seqf. apply SOS1_Assign. 
+            --- cbn. apply SOS_stop. 
+Qed.
+
+           
+      
+        
 
 Theorem SOS_Pcarre_inf_1er_tour : SOS (Inter Pcarre_inf [0;0;1]) (Inter Pcarre_inf [1; 1; 3]).
 Proof.
@@ -198,7 +300,14 @@ Admitted.
 (** Propriété essentielle de SOS, qui a un intérêt pratique. *)
 Theorem SOS_trans : forall c1 c2 c3, SOS c1 c2 -> SOS c2 c3 -> SOS c1 c3.
 Proof.
-Admitted.
+    intros grenoble paris bruxelles sos1 sos2.
+    induction sos1 as [ ville | i s lyon paris pas reste hrec ].
+    - apply sos2.
+    - eapply SOS_again.
+      + apply pas.
+      + apply hrec. apply sos2.        
+Qed.
+ 
 
 (** Il n'est pas demandé de faire celui-ci
     (bien qu'un copié-collé d'un lemme précédent fonctionne). *)
@@ -230,6 +339,14 @@ Theorem SOS_corps_carre n : SOS (Inter corps_carre (invar_cc n)) (Final (invar_c
 Proof.
 Admitted.
 
+
+
+(* Enoncée sur seq:  En partant de la premise que l'éxecution de i1 se termine après
+ quelques pas (puisqu'il est arrivé dans un état final s2), on peut dire que executer
+ Seq i1 i2, à partir de l'état s1 mène la configuration i2 s2. C'est à dire, i1 s'éxecute
+ completement, et il manque d'éxecuter seulement i2. Ce que est très important sont les
+ états s1 et s2. On peut enoncer ça si et seulement si l'état initial et final de so
+ sont le mêmes états de la conclusion.*)
 (** Celui-ci est court mais difficile. Laisser Admitted au début. *)
 Fixpoint SOS_seqf i1 i2 s1 s2 (so : SOS (Inter i1 s1) (Final s2)) :
   SOS (Inter (Seq i1 i2) s1) (Inter i2 s2).
@@ -448,3 +565,7 @@ Admitted.
 Lemma f_SOS_1_compl : forall i s c, SOS_1 i s c -> c = f_SOS_1 i s.
 Proof.
 Admitted.
+
+
+
+

@@ -17,7 +17,7 @@ whileb/                 langage complet WHILEb (expressions booléennes + . ! et
   src/parser.ml         2.1.3 analyseur étendu (p_E/pr_E, priorités et associativité à gauche), 2.1.4 gestion des blancs
   src/interp.ml         2.2.2 interpréteur SN avec eval_bexp
   tests/                tests de l'analyseur et de l'interpréteur WHILEb
-TD06_SN_winstr.v        2.3 preuves SN en Rocq
+TD06_TD07_winstr.v      fichier Rocq unique (LT) : partie commune + TD6 (SN, 2.3) + TD7 (SOS, 3.1/3.8)
 projet.pdf              énoncé
 ```
 
@@ -73,15 +73,27 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.2.1 Type d'état + interpréteur SN (`exec_ast`, `exec_str`), tests avec un état initial vide ou non vide
 - [x] 2.2.2 (*) Interpréteur pour WHILEb (`eval_bexp`)
 
-**2.3 Preuves SN (Rocq, TD6)** — `TD06_SN_winstr.v`
-- [x] 2.3.1 `reduction_Pcarre_2`
-- [x] 2.3.2 `SN_SN'`
+**2.3 Preuves SN (Rocq, TD6)** — `TD06_TD07_winstr.v`, section TD6
+- [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
+- [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.3 `SN'_SN`
 - [x] 2.3.4 `repeat_while_correct` 
 - [x] 2.3.5 `while_repeat_correct` 
 
 ### 3. Extensions (optionnelles)
-- [ ] 3.1 Preuves SOS (TD7), prioritaires pour dépasser 12 en LT
+- 3.1 Preuves SOS (TD7) — `TD06_TD07_winstr.v`, section TD7
+  - 3.1.1 Propriétés générales
+    - [x] Formaliser la transitivité de SOS (`SOS_trans`) (Júlio César JURIOLLI FILHO)
+    - [x] Démontrer `SOS_trans` (Júlio César JURIOLLI FILHO)
+    - [x] Énoncer en français la propriété de `SOS_seqf` (commentaire au-dessus du lemme) (Júlio César JURIOLLI FILHO)
+  - 3.1.2 Pcarre_2
+    - [x] `SOS_Pcarre_2_1er_tour` (Júlio César JURIOLLI FILHO)
+    - [ ] `SOS_Pcarre_inf_1er_tour`
+    - [ ] Signification de `SOS_Pcarre_2_2e_tour`
+    - [ ] `SOS_Pcarre_2_fini`
+    - [ ] `SOS_Pcarre_2_fin_V1`
+  - [ ] 3.1.3 Pcarre et Pcarre_inf
+  - [ ] 3.1.4 Version fonctionnelle de SOS_1
 - [ ] 3.6 Threads
 - [ ] 3.8 Preuves Rocq avancées
 - [ ] Autres : 3.2, 3.3, 3.4, 3.5, 3.7, 3.9, 3.10
@@ -97,5 +109,4 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 Seul le palier LT 11–12 est chiffré dans l'énoncé ; le reste est une estimation.
 
 ## Prochaines étapes
-1. Preuves Rocq 2.3 (TD6) : ajouter un dossier `rocq/` avec le fichier du TD complété
-2. Extensions SOS : 3.1 (TD7) puis 3.8 ; côté OCaml, 3.4/3.5 (interpréteur SOS pas à pas)
+1. Extensions SOS : 3.1 (TD7) puis 3.8 ; côté OCaml, 3.4/3.5 (interpréteur SOS pas à pas)
