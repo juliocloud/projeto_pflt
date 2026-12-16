@@ -768,10 +768,10 @@ Proof.
   - (** Le sous-but le plus intéressant, où les formulations diffèrent entre
         SN' et SN *)
     apply SN'_While_true.
-    + apply e. (** complétez ici NIVEAU 1 *)
+    + apply e.
     + eapply SN'_Seq. 
-      -- apply hrec_sn1 (** complétez ici NIVEAU 2 *).
-      -- apply hrec_sn2 (** complétez ici NIVEAU 2 *).
+      -- apply hrec_sn1.
+      -- apply hrec_sn2.
 Qed.
 
 
@@ -971,8 +971,7 @@ Fixpoint while_repeat (i:winstr) : rinstr :=
     | Assign v a  => RAssign v a
     | Seq i1 i2   => RSeq (while_repeat i1) (while_repeat i2)
     | If b i1 i2  => RIf b (while_repeat i1) (while_repeat i2)
-    | While b i   => RIf b (Repeat (while_repeat i) (Bnot b)) (RSkip) 
-      (* complétez ici NIVEAU 3 *)
+    | While b i   => RIf b (Repeat (while_repeat i) (Bnot b)) (RSkip)
     end.
 
 
@@ -1028,10 +1027,6 @@ Proof.
          ++ apply hrec_sn1.
          ++ simpl. rewrite H. reflexivity.
 Qed.
-
-      
-      
-            (** complétez ici NIVEAU 4 *)
 
 (* -------------------------------------------------------------------------- *)
 (** ** Le langage WHILE-REPEAT *)
@@ -1100,108 +1095,64 @@ Inductive SOS_1: winstr -> state -> config -> Prop :=
                  SOS_1 (While b i) s (Inter (If b (Seq i (While b i)) Skip) s)
 .
 
-Lemma mais : SOS_1 (Assign 0 (Apl (Ava 0) (Aco 1))) [0] (Final [1]).
-Proof. 
-  apply SOS1_Assign.
-Qed.
+(** Quelques tests de SOS_1, un par règle non triviale *)
 
-Lemma seq : SOS_1 (Seq (Assign 0 (Aco 1)) (Assign 1 (Aco 2))) [0;0] (Inter (Assign 1 (Aco 2)) [1;0]).
+(* Séquence dont la première instruction termine en un pas : SOS1_Seqf *)
+Lemma test_SOS1_Seqf :
+  SOS_1 (Seq (Assign 0 (Aco 1)) (Assign 1 (Aco 2))) [0;0]
+        (Inter (Assign 1 (Aco 2)) [1;0]).
 Proof.
   apply SOS1_Seqf.
   apply SOS1_Assign.
 Qed.
 
-Definition corps := Assign 0 (Apl (Ava 0) (Aco 1)).
-Definition cond := Bnot (Beqnat (Ava 0) (Aco 2)).
-Definition while_def := While (cond) (corps).
-Lemma while_ : SOS_1 (while_def) [0] (Inter (If (cond) ( Seq corps while_def) (Skip)) [0]).
+(* Séquence imbriquée : SOS1_Seqi puis SOS1_Seqf *)
+Lemma test_SOS1_Seqi :
+  SOS_1 (Seq (Seq (Assign 0 (Aco 1)) (Assign 0 (Aco 2))) (Assign 0 (Aco 3))) [0]
+        (Inter (Seq (Assign 0 (Aco 2)) (Assign 0 (Aco 3))) [1]).
 Proof.
-    apply SOS1_While.  
-Qed.
-
-Lemma seq2 : SOS_1 (Seq (Seq (Assign 0 (Aco 1)) (Assign 0 (Aco 2))) (Assign 0 (Aco 3))) [0] (Inter (Seq (Assign 0 (Aco 2)) (Assign 0 (Aco 3))) [1]).
-Proof.
-  apply SOS1_Seqi.
-  apply SOS1_Seqf.
-  apply SOS1_Assign.   
-Qed.
-
-(* Quelques tests : *)
-Definition ast := Seq (Skip) (Assign 0 (Aco 2)).
-
-Definition inter := Assign 0 (Aco 2).
-
-Lemma foo :  SOS_1 ast [0;0] (Inter (inter) [0;0]).
-Proof.
-  cbv.
-  apply SOS1_Seqf.
-  apply SOS1_Skip.
-Qed.
-
-Definition ast2 := Seq 
-                      (Seq 
-                          (Assign 0 (Aco 0))
-                            (Assign 1 (Aco 2))
-                      ) (
-                          While (Bnot (Beqnat (Ava 0) (Ava 1)))
-                            (Assign 0 (Apl (Ava 0) (Aco 1)))
-                            
-                      )
-                      
-.
-Definition inter2 := Inter (Seq (Assign 1 (Aco 2)) (While (Bnot (Beqnat (Ava 0) (Ava 1))) (Assign 0 (Apl (Ava 0) (Aco 1))))) [0;0].
-
-
-Lemma f : SOS_1 ast2 [0;0] inter2.
-Proof.
-  cbv. 
   apply SOS1_Seqi.
   apply SOS1_Seqf.
   apply SOS1_Assign.
 Qed.
-                      
-                     
-                        
-                          
+
+(* Dépliage d'une boucle : SOS1_While *)
+Lemma test_SOS1_While :
+  let corps := Assign 0 (Apl (Ava 0) (Aco 1)) in
+  let cond  := Bnot (Beqnat (Ava 0) (Aco 2)) in
+  SOS_1 (While cond corps) [0]
+        (Inter (If cond (Seq corps (While cond corps)) Skip) [0]).
+Proof.
+  intros corps cond.
+  apply SOS1_While.
+Qed.
+
 (** Fermeture réflexive-transitive de SOS_1 *)
 (** Cette sémantique donne toutes les configurations atteignables
     par un (AST de) programme en partant d'un état initial.
  *)
 
-Definition assign_test := Seq (Assign 0 (Aco 2)) (Assign 0 (Aco 0)).
 Inductive SOS : config -> config -> Prop :=
 | SOS_stop  : forall c, SOS c c
 | SOS_again : forall i1 s1 c2 c3,
               SOS_1 i1 s1 c2 -> SOS c2 c3 ->
               SOS (Inter i1 s1) c3.
 
- 
 (* ========================================================================== *)
 
 (* N0 ... N4 : définis dans la PARTIE COMMUNE *)
 
-Lemma f2 : SOS (Inter (Seq (Assign 0 (Aco 2)) (Assign 1 (Aco 3))) [0;0]) (Final [2;3]).
-
+(* Exécution complète d'une séquence de deux affectations *)
+Lemma test_SOS_Seq :
+  SOS (Inter (Seq (Assign 0 (Aco 2)) (Assign 1 (Aco 3))) [0;0]) (Final [2;3]).
 Proof.
   eapply SOS_again.
-  - apply SOS1_Seqf. apply SOS1_Assign. 
+  - apply SOS1_Seqf. apply SOS1_Assign.
   - cbn. eapply SOS_again.
-    + apply SOS1_Assign. 
+    + apply SOS1_Assign.
     + cbn. apply SOS_stop.
 Qed.
 
-Lemma fff : SOS (Inter (Seq (Assign 0 (Aco 1)) (Assign 0 (Aco 2))) [0]) (Final [2]).
-Proof.
-  eapply SOS_again.
-  - apply SOS1_Seqf. apply SOS1_Assign. 
-  - cbn. eapply SOS_again.
-    + apply SOS1_Assign. 
-    + cbn. apply SOS_stop.
-      
-    
-Qed.
-
-    
 (** * I *)
 
 (** *** Calcul du carré avec des additions *)
@@ -1309,7 +1260,7 @@ Admitted.
  quelques pas (puisqu'il est arrivé dans un état final s2), on peut dire que executer
  Seq i1 i2, à partir de l'état s1 mène la configuration i2 s2. C'est à dire, i1 s'éxecute
  completement, et il manque d'éxecuter seulement i2. Ce que est très important sont les
- états s1 et s2. On peut enoncer ça si et seulement si l'état initial et final de so
+ états s1 et s2. On peut enoncer ça si l'état initial et final de so
  sont le mêmes états de la conclusion.*)
 (** Celui-ci est court mais difficile. Laisser Admitted au début. *)
 Fixpoint SOS_seqf i1 i2 s1 s2 (so : SOS (Inter i1 s1) (Final s2)) :

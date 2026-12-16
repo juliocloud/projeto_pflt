@@ -1,5 +1,5 @@
 |-------+---------------+----------------------------+-----------------------+-------------------------------|
-|       |               | Júlio César JURIOLLI FILHO | Kauan Miranda Tavares | Camila PICANÇO DA SILVA PENHA |
+|       |               | Júlio César JURIOLLI FILHO | Kauan MIRANDA TAVARES | Camila PICANÇO DA SILVA PENHA |
 |       |               |                            |                       |                               |
 |-------+---------------+----------------------------+-----------------------+-------------------------------|
 | 1.1.1 | AST           |             x              |                       |                               |
