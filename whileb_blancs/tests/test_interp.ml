@@ -1,4 +1,4 @@
-(* Ajout des chemins de recherche (depuis la racine, whileb/ ou whileb/tests/) *)
+(* Ajout des chemins de recherche (depuis la racine, whileb_blancs/ ou whileb_blancs/tests/) *)
 #directory "lib";;
 #directory "../lib";;
 #directory "../../lib";;
@@ -14,9 +14,7 @@
 
 (* Exécute un programme WHILEb depuis une mémoire vide *)
 let run (code : string) : state =
-  let (ast, reste) = pr_S (list_of_string code) in
-  assert (reste = []);
-  exec_ast ast []
+  exec_str code []
 
 (* ========================================================================== *)
 (* 1. Tests unitaires de la mémoire et de l'évaluation booléenne              *)

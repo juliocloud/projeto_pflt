@@ -13,12 +13,6 @@
 #use "interp.ml";;
 #use "sos.ml";;
 
-(* Parse une chaîne WHILEb en AST *)
-let parse (code : string) : winstr =
-  let (ast, reste) = pr_S (list_of_string code) in
-  assert (reste = []);
-  ast
-
 (* Compare un état SOS (abstrait) et un état SN (liste) sur toutes les variables *)
 let meme_etat (s_sos : State.t) (s_sn : state) : bool =
   State.get A s_sos = get A s_sn
