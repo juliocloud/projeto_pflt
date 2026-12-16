@@ -97,8 +97,8 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 
 **2.3 Preuves SN (Rocq, TD6)** — `TD06_TD07_winstr.v`, section TD6
 - [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
-- [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO)
-- [x] 2.3.3 `SN'_SN`
+- [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO et Kauan MIRANDA TAVARES)
+- [x] 2.3.3 `SN'_SN`(Kauan MIRANDA TAVARES)
 - [x] 2.3.4 `repeat_while_correct`
 - [x] 2.3.5 `while_repeat_correct`
 
