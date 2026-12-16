@@ -9,12 +9,12 @@ Analyse syntaxique (OCaml) et sémantique (Rocq) du langage WHILEb.
 lib/anacomb.ml          combinateurs d'analyseurs (analist / ranalist), fournis en PF
 whileb--/               langage simplifié WHILEb-- (conditions = variable, affectation = 0/1/variable)
   src/ast.ml            1.1.1 types OCaml, 1.1.2 et 1.1.3 grammaires, 1.2.1 règles SN du if
-  src/parser.ml         2.1.1 analyseur (p_* sans résultat, pr_* construisant l'AST), 2.1.4 gestion des blancs
+  src/parser.ml    2.1.1 analyseur (p_* sans résultat, pr_* construisant l'AST), 2.1.4 gestion des blancs
   src/interp.ml         2.2.1 état + interpréteur SN (exec_ast)
   tests/                2.1.2 tests de l'analyseur et de l'interpréteur
 whileb/                 langage complet WHILEb (expressions booléennes + . ! et parenthèses)
   src/ast.ml            1.1.4 grammaire non récursive gauche des expressions, AST bexp
-  src/parser.ml         2.1.3 analyseur étendu (p_E/pr_E, priorités et associativité à gauche), 2.1.4 gestion des blancs
+  src/parser.ml    2.1.3 analyseur étendu (p_E/pr_E, priorités et associativité à gauche), 2.1.4 gestion des blancs
   src/interp.ml         2.2.2 interpréteur SN avec eval_bexp
   tests/                tests de l'analyseur et de l'interpréteur WHILEb
 TD06_TD07_winstr.v      fichier Rocq unique (LT) : partie commune + TD6 (SN, 2.3) + TD7 (SOS, 3.1/3.8)
