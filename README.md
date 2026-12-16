@@ -99,8 +99,8 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO et Kauan MIRANDA TAVARES)
 - [x] 2.3.3 `SN'_SN`(Kauan MIRANDA TAVARES)
-- [x] 2.3.4 `repeat_while_correct`
-- [x] 2.3.5 `while_repeat_correct`
+- [x] 2.3.4 `repeat_while_correct` (Kauan MIRANDA TAVARES)
+- [x] 2.3.5 `while_repeat_correct` (Kauan MIRANDA TAVARES)
 
 ### 3. Extensions (optionnelles)
 - 3.1 Preuves SOS (TD7) — `TD06_TD07_winstr.v`, section TD7
