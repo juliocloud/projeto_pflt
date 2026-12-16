@@ -74,14 +74,18 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [x] 2.2.2 (*) Interpréteur pour WHILEb (`eval_bexp`)
 
 **2.3 Preuves SN (Rocq, TD6)** — `TD06_SN_winstr.v`
-- [x] 2.3.1 `reduction_Pcarre_2`
-- [x] 2.3.2 `SN_SN'`
+- [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
+- [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.3 `SN'_SN`
 - [x] 2.3.4 `repeat_while_correct` 
 - [x] 2.3.5 `while_repeat_correct` 
 
 ### 3. Extensions (optionnelles)
-- [ ] 3.1 Preuves SOS (TD7), prioritaires pour dépasser 12 en LT
+- 3.1 Preuves SOS (TD7)
+  - [ ] 3.1.1 Proprietes
+  - [ ] 3.1.2 Pcarre2
+  - [ ] 3.1.3 Pcarre et Pcarre_inf
+  - [ ] 3.1.4 SOS1 Fonctionel
 - [ ] 3.6 Threads
 - [ ] 3.8 Preuves Rocq avancées
 - [ ] Autres : 3.2, 3.3, 3.4, 3.5, 3.7, 3.9, 3.10
