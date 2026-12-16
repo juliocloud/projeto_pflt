@@ -110,7 +110,7 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
     - [x] Énoncer en français la propriété de `SOS_seqf` (commentaire au-dessus du lemme) (Júlio César JURIOLLI FILHO)
   - 3.1.2 Pcarre_2
     - [x] `SOS_Pcarre_2_1er_tour` (Júlio César JURIOLLI FILHO)
-    - [ ] `SOS_Pcarre_inf_1er_tour`
+    - [x] `SOS_Pcarre_inf_1er_tour` (Júlio César JURIOLLI FILHO)
     - [ ] Signification de `SOS_Pcarre_2_2e_tour`
     - [ ] `SOS_Pcarre_2_fini`
     - [ ] `SOS_Pcarre_2_fin_V1`

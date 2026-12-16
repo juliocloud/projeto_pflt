@@ -1231,10 +1231,28 @@ Qed.
            
       
         
-
+(* C'est un boucle infini donc il faudra toujours d'executer Pcarre_inf. 
+Cest pour ça que tout SOS (Inter Pcarre Inf...) va mener un autre SOS (Inter 
+Pcarre Inf...) la seule chose qui va changer c'est l'état. Dans While cond, 
+cond va être toujours Btrue *)
 Theorem SOS_Pcarre_inf_1er_tour : SOS (Inter Pcarre_inf [0;0;1]) (Inter Pcarre_inf [1; 1; 3]).
 Proof.
-Admitted.
+  eapply SOS_again.
+  - cbv. apply SOS1_While.
+  - eapply SOS_again.
+    + apply SOS1_If_true. reflexivity.
+    + eapply SOS_again.
+      -- apply SOS1_Seqi. apply SOS1_Seqf. apply SOS1_Assign.
+      -- cbn. eapply SOS_again.
+         ++ apply SOS1_Seqi. apply SOS1_Seqf. apply SOS1_Assign.
+         ++ cbn. eapply SOS_again.
+            --- apply SOS1_Seqf. apply SOS1_Assign. 
+            ---  cbn. apply SOS_stop. 
+Qed.
+
+           
+        
+
 
 Theorem SOS_Pcarre_2_V0 : SOS (Inter Pcarre_2 [0;0;1]) (Final [2;4;5]).
 Proof.
