@@ -1,7 +1,7 @@
 # Projet LT/PF — WHILEb
 
 Analyse syntaxique (OCaml) et sémantique (Rocq) du langage WHILEb.
-Énoncé : [`projet.pdf`](projet.pdf). Rendu : lundi 4 janvier 2027.
+Énoncé : [`projet.pdf`](projet.pdf). Rendu : mercredi 16 décembre 2026, 23h59.
 
 ## Organisation du dépôt
 
@@ -98,7 +98,7 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 **2.3 Preuves SN (Rocq, TD6)** — `TD06_TD07_winstr.v`, section TD6
 - [x] 2.3.1 `reduction_Pcarre_2` (Júlio César JURIOLLI FILHO)
 - [x] 2.3.2 `SN_SN'` (Júlio César JURIOLLI FILHO et Kauan MIRANDA TAVARES)
-- [x] 2.3.3 `SN'_SN`(Kauan MIRANDA TAVARES)
+- [x] 2.3.3 `SN'_SN` (Kauan MIRANDA TAVARES)
 - [x] 2.3.4 `repeat_while_correct` (Kauan MIRANDA TAVARES)
 - [x] 2.3.5 `while_repeat_correct` (Kauan MIRANDA TAVARES)
 
@@ -110,12 +110,12 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
     - [x] Énoncer en français la propriété de `SOS_seqf` (commentaire au-dessus du lemme) (Júlio César JURIOLLI FILHO)
   - 3.1.2 Pcarre_2
     - [x] `SOS_Pcarre_2_1er_tour` (Júlio César JURIOLLI FILHO)
-    - [ ] `SOS_Pcarre_inf_1er_tour`
+    - [x] `SOS_Pcarre_inf_1er_tour` (Júlio César JURIOLLI FILHO)
     - [ ] Signification de `SOS_Pcarre_2_2e_tour`
     - [ ] `SOS_Pcarre_2_fini`
     - [ ] `SOS_Pcarre_2_fin_V1`
   - [ ] 3.1.3 Pcarre et Pcarre_inf
-  - [x] 3.1.4 Version fonctionnelle de SOS_1 (Camila PENHA)
+  - [x] 3.1.4 Version fonctionnelle de SOS_1 (Camila PICANÇO DA SILVA PENHA)
 - 3.4 (*) Mécanique d'état et interpréteur SOS (OCaml) — `whileb_blancs/src/sos.ml`
   - [x] 3.4.1 Module abstrait immuable `State : STATE` (`init`, `get`, `update`, `eval_bexp`, `affecter`) et justification contre les structures mutables
   - [x] 3.4.2 Type `config` (`Inter` / `Final`) et fonction de transition `faire_un_pas`
@@ -126,16 +126,3 @@ L'état est une liste d'association `(var * bool) list` ; une variable absente v
 - [ ] 3.6 Threads
 - [ ] 3.8 Preuves Rocq avancées
 - [ ] Autres : 3.2, 3.3, 3.7, 3.9, 3.10
-
-## Paliers de note (indicatifs)
-
-| Palier | Contenu | Note |
-|---|---|---|
-| 1 | Partie 1 + 2.1 + 2.2 (fait) | Base PF (barème non précisé ; combinateurs mieux notés) |
-| 2 | 2.3 bien réalisé | LT ≈ 11–12/20 (selon l'énoncé) |
-| 3 | Parties 1 et 2 complètes + extensions (3.1, 3.4, 3.5, 3.6, 3.8) | > 12/20 |
-
-Seul le palier LT 11–12 est chiffré dans l'énoncé ; le reste est une estimation.
-
-## Prochaines étapes
-1. Finaliser les extensions SOS en Rocq : 3.1 (TD7) puis 3.8
